@@ -6,7 +6,7 @@ A handy image and video capture tool for Windows. Grab an area, a window, a scro
 
 ![The picture Sidenote exports](docs/exported.png)
 
-*(Both pictures show a made-up window and a made-up key.)*
+*(Both pictures use a placeholder screenshot, with Sidenote's own notes on it.)*
 
 ## What it does
 

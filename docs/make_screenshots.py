@@ -1,4 +1,4 @@
-"""Draws the README pictures (real fonts, nothing is shown on screen) from a made-up screenshot (a pretend settings window with a pretend key): nothing real is shown.
+"""Draws the README pictures (real fonts, nothing is shown on screen) from a placeholder screenshot, with Sidenote's own marks on it.
 usage: python docs/make_screenshots.py     (writes docs/editor.png and docs/exported.png)"""
 import os
 import sys
@@ -20,64 +20,35 @@ from editor import Editor
 from render import render
 
 
-def mock_window() -> QImage:
+def placeholder_screenshot() -> QImage:
+    """A neutral stand-in for a screenshot: a soft light-grey canvas with one large centered label and three grey bars where
+    text would be (nothing that belongs to any program)."""
     img = QImage(1100, 700, QImage.Format_ARGB32)
-    img.fill(QColor("#f3f4f6"))
+    img.fill(QColor("#e9ecef"))
     p = QPainter(img)
     p.setRenderHint(QPainter.Antialiasing, True)
-    p.fillRect(0, 0, 1100, 44, QColor("#ffffff"))
-    p.setPen(QColor("#1b1e24"))
-    p.setFont(QFont("Segoe UI", 12, QFont.Bold))
-    p.drawText(20, 29, "Acme Photos  ·  Settings")
-    p.fillRect(0, 44, 230, 656, QColor("#e5e7eb"))
-    p.setFont(QFont("Segoe UI", 11))
-    for i, name in enumerate(["General", "Sync", "Sharing", "API access", "Billing", "About"]):
-        if i == 3:
-            p.fillRect(8, 64 + i * 44, 214, 36, QColor("#ffffff"))
-        p.setPen(QColor("#111827"))
-        p.drawText(24, 88 + i * 44, name)
-    p.setFont(QFont("Segoe UI", 15, QFont.Bold))
-    p.drawText(270, 100, "API access")
-    p.setFont(QFont("Segoe UI", 11))
-    p.setPen(QColor("#4b5563"))
-    p.drawText(270, 130, "Let other programs use your library. Keep this key private.")
-    p.fillRect(270, 160, 560, 44, QColor("#ffffff"))
-    p.setPen(QPen(QColor("#d1d5db"), 1))
-    p.drawRect(270, 160, 560, 44)
-    p.setPen(QColor("#111827"))
-    p.setFont(QFont("Consolas", 12))
-    p.drawText(286, 188, "EXAMPLE-KEY-not-a-real-secret-0000")
-    p.fillRect(850, 160, 120, 44, QColor("#2563eb"))
-    p.setPen(QColor("#ffffff"))
-    p.setFont(QFont("Segoe UI", 11, QFont.Bold))
-    p.drawText(QRect(850, 160, 120, 44), Qt.AlignCenter, "Copy key")
-    p.setPen(QColor("#111827"))
-    p.setFont(QFont("Segoe UI", 11))
-    p.drawText(270, 260, "Allow access from")
-    for i, (label, on) in enumerate([("This computer only", True), ("My home network", False), ("Anywhere", False)]):
-        y = 290 + i * 46
-        p.setPen(QPen(QColor("#9ca3af"), 2))
-        p.setBrush(QColor("#2563eb") if on else QColor("#ffffff"))
-        p.drawEllipse(272, y, 20, 20)
-        p.setPen(QColor("#111827"))
-        p.drawText(306, y + 16, label)
-    p.fillRect(270, 460, 200, 44, QColor("#dc2626"))
-    p.setPen(QColor("#ffffff"))
-    p.setFont(QFont("Segoe UI", 11, QFont.Bold))
-    p.drawText(QRect(270, 460, 200, 44), Qt.AlignCenter, "Reset key")
+    p.setPen(QColor("#8b95a1"))
+    p.setFont(QFont("Segoe UI", 56, QFont.Bold))
+    p.drawText(QRect(0, 0, 1100, 700), Qt.AlignCenter, "YOUR SCREENSHOT HERE")
+    p.setPen(Qt.NoPen)
+    p.setBrush(QColor("#d3d8de"))
+    for y, w in ((430, 520), (474, 380), (518, 460)):
+        p.drawRoundedRect(QRect(300, y, w, 22), 11, 11)
     p.end()
     return img
 
 
 def annotated() -> Document:
-    d = Document(mock_window())
-    d.title = "Reset your API key"
-    d.redact(QRect(272, 162, 556, 40), "block")
-    d.add(Item("box", x=262, y=150, x2=980, y2=214, color="#ffb020", width=4))
-    d.add(Item("pin", x=262, y=150, text="Your key is shown here. It is hidden in this picture, so it is safe to share.", color="#ffb020"))
-    d.add(Item("pin", x=244, y=300, text="Keep this on “This computer only” unless something else needs it.", color="#2f9bff"))
-    d.add(Item("arrow", x=620, y=560, x2=475, y2=500, color="#ff3b30", width=5))
-    d.add(Item("pin", x=620, y=560, text="Press Reset key if the old one leaked. The old key stops working at once.", color="#ff3b30"))
+    """Sidenote's own marks, on the placeholder, describing Sidenote (no other program's name or content)."""
+    d = Document(placeholder_screenshot())
+    d.title = "Sidenote"
+    d.redact(QRect(296, 470, 390, 30), "block")  # the solid black box over the second bar
+    d.add(Item("highlight", x=296, y=426, x2=840, y2=458, color="#ffe066"))
+    d.add(Item("pin", x=330, y=180, text="Numbered pins point at anything", color="#ffb020"))
+    d.add(Item("pin", x=300, y=300, text="Notes line up in a margin beside the picture", color="#2f9bff"))
+    d.add(Item("pin", x=470, y=470, text="Redaction really removes the pixels", color="#ff3b30"))
+    d.add(Item("arrow", x=860, y=600, x2=720, y2=540, color="#ff3b30", width=5))
+    d.add(Item("text", x=560, y=620, text="Arrows, boxes, text and highlights", color="#1b1e24", size=18.0))
     return d
 
 
