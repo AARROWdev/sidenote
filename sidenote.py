@@ -2,7 +2,7 @@
 import sys
 import safetext
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 
 AMBER = dict(accent="#ffb020", light="#ffc85a", lighter="#ffe9b8", bg="#111419", base="#13161c",
              alt="#181c23", mid="#1f242c", bar="#171b22", line="#2a3039", sel="#4a3a16")

@@ -21,7 +21,7 @@ from render import render
 
 
 def placeholder_screenshot() -> QImage:
-    """A neutral stand-in for a screenshot: a soft light-grey canvas with one large centered label and three grey bars where
+    """A neutral stand-in for a screenshot: a soft light-gray canvas with one large centered label and three gray bars where
     text would be (nothing that belongs to any program)."""
     img = QImage(1100, 700, QImage.Format_ARGB32)
     img.fill(QColor("#e9ecef"))

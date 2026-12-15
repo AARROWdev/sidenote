@@ -1046,10 +1046,10 @@ def test_the_magnifier_and_the_cursor_follow_a_new_drag_while_adjusting():
     m.hover(QPoint(300, 100))
     assert o.grab().toImage().pixelColor(322, 122).name() != "#ffffff"  # no magnifier over a standing area
     o.mousePressEvent(_mouse(QEvent.MouseButtonPress, 300, 40)); o.mouseMoveEvent(_mouse(QEvent.MouseMove, 330, 70))
-    assert m.new_drag() and o.cursor().shape() == Qt.CrossCursor
+    assert m.new_drag() and is_contrast_cross(o.cursor())
     assert o.grab().toImage().pixelColor(352, 92).name() == "#ffffff"  # the magnifier's frame is back during the new drag
     o.mouseMoveEvent(_mouse(QEvent.MouseMove, 150, 120))  # the new drag passes over a handle of the old area: still the plain cross
-    assert m.hit(m.now, o.tolerance()) == "se" and o.cursor().shape() == Qt.CrossCursor
+    assert m.hit(m.now, o.tolerance()) == "se" and is_contrast_cross(o.cursor())
     pk.close()
 
 
@@ -1290,3 +1290,49 @@ def test_a_box_that_has_the_keys_and_shows_its_number_follows_the_area_when_the_
     assert wb.value() == m.area.width() and wb.lineEdit().text() == str(m.area.width())
     pk.close()
 
+
+def test_region_cross_cursor_is_white_with_a_dark_edge(qapp):
+    """The picker's plus is drawn in code: a white core with a dark outline, so it shows on black and on white (Windows' own
+    crosshair is black and vanished on dark pages). 32 px across, hot spot at the centre, like the system cross."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QColor
+    from picker import contrast_cross_cursor
+    cur = contrast_cross_cursor()
+    img = cur.pixmap().toImage()
+    assert img.width() == 32 and img.height() == 32 and cur.hotSpot() == QPoint(16, 16)
+    core = QColor(img.pixelColor(16, 10))
+    edge = QColor(img.pixelColor(15, 10))
+    assert core.alpha() == 255 and min(core.red(), core.green(), core.blue()) >= 250, core.getRgb()
+    assert edge.alpha() > 200 and max(edge.red(), edge.green(), edge.blue()) <= 10, edge.getRgb()
+    for x, y in ((17, 10), (10, 15), (10, 17), (22, 15), (22, 17)):   # the right edge of the upright, and both edges of the flat arm
+        e = QColor(img.pixelColor(x, y))
+        assert e.alpha() > 200 and max(e.red(), e.green(), e.blue()) <= 10, (x, y, e.getRgb())
+    assert QColor(img.pixelColor(16, 10)).alpha() == 255 and QColor(img.pixelColor(10, 16)).alpha() == 255   # the core of both arms
+    assert QColor(img.pixelColor(16, 2)).alpha() == 0   # outside the arms: transparent
+
+
+def test_region_cross_cursor_shows_on_black_and_on_white(qapp, tmp_path):
+    """Composed over a black background and over a white one (no pointer is read here): the core is white on black and the
+    dark edge is dark on white, so the plus shows on either."""
+    from PySide6.QtCore import QPoint
+    from PySide6.QtGui import QColor, QImage, QPainter
+    from picker import contrast_cross_cursor
+    cross = contrast_cross_cursor().pixmap().toImage()
+    for name, bg, want in (("black", QColor(0, 0, 0), QColor(255, 255, 255)), ("white", QColor(255, 255, 255), QColor(0, 0, 0))):
+        frame = QImage(64, 64, QImage.Format_ARGB32)
+        frame.fill(bg)
+        p = QPainter(frame)
+        p.drawImage(QPoint(16, 16), cross)
+        p.end()
+        frame.save(str(tmp_path / f"cross-on-{name}.png"))
+        core = QColor(frame.pixelColor(32, 26))   # on the vertical arm, the white core
+        edge = QColor(frame.pixelColor(31, 26))   # the dark outline beside it
+        assert min(core.red(), core.green(), core.blue()) >= 250 and max(edge.red(), edge.green(), edge.blue()) <= 40, (name, core.getRgb(), edge.getRgb())
+        shown = core if name == "black" else edge   # the part that differs from its background is what the eye sees
+        assert shown.getRgb()[:3] != bg.getRgb()[:3], (name, shown.getRgb())
+
+
+def is_contrast_cross(cursor):
+    """True when the cursor is the picker's own white plus (contrast_cross_cursor), not some other bitmap."""
+    from picker import contrast_cross_cursor
+    return cursor.shape() == Qt.BitmapCursor and cursor.pixmap().cacheKey() == contrast_cross_cursor().pixmap().cacheKey()

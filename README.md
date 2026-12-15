@@ -124,6 +124,10 @@ How it is tested: the document, drawing, redaction and export code with made-up 
 
 `document.py` (pictures, marks, undo, redaction) · `pixels.py` (choosing and changing pixels) · `fillin.py` (fill from around, Move and fill) · `textedit.py` (change the words in a picture) · `ocr.py`, `autoredact.py` (text recognition and finding private details) · `combine.py` (captures put together) · `render.py` (the marks and the margin) · `export.py` · `canvas.py` (tools) · `editor.py` · `capture.py`, `picker.py`, `scrolling.py` (the scrolling capture), `steps.py`, `stepsession.py`, `uia.py` (step capture), `recorder.py`, `recordsession.py`, `recorddialogs.py`, `recordink.py`, `liveeffects.py`, `webcam.py`, `clips.py`, `mf.py`, `wasapi.py`, `gif.py` (screen recording), `wia.py`, `scanner.py`, `scanjob.py`, `scandialog.py` (scanner and camera), `printwatch.py`, `pdfrender.py` (what a program prints), `timedcapture.py` (a capture at a set time, a time-lapse), `hotkeys.py` · `store.py` (your files) · `archive.py` (project files, backups) · `presets.py`, `presetdialogs.py` · `effects.py` · `styles.py` · `app.py` (tray, flow, library, guide, settings) · `editorshell.py` (the Sidenote Editor window: the grid and the open captures) · `friendlyicons.py` (the editor's symbols) · `handoff.py` (a second start, taskbar identities) · `sidenote.py` (start) · `selftest.py`
 
+## Changes
+
+What changed in each version is in [CHANGELOG.md](CHANGELOG.md).
+
 ## License
 
 MIT, see `LICENSE`. The licenses of the components the program bundles (Qt and PySide6 under LGPL-3.0, Python, OpenSSL, the Microsoft runtime, the Inter font under OFL) are in `THIRD-PARTY-NOTICES.md`, which is also in the program folder.

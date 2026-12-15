@@ -18,6 +18,27 @@ import safetext
 MIN_SIDE = 3
 HANDLE_DRAW = 9  # the side of a drawn handle
 HANDLE_TOLERANCE = 8  # screen pixels either side of an edge that still count as holding it (scaled to picture pixels by the overlay)
+_CROSS = None
+
+
+def contrast_cross_cursor():
+    """The region picker's plus: white with a thin dark outline, so it shows on a black page and on a white one (Windows'
+    own crosshair is black and vanished on dark pages). Same 32 px across as the system cross, hot spot at its centre."""
+    global _CROSS
+    if _CROSS is None:
+        from PySide6.QtGui import QPixmap
+        img = QImage(32, 32, QImage.Format_ARGB32)
+        img.fill(0)
+        p = QPainter(img)
+        for width, color in ((3, QColor(0, 0, 0, 235)), (1, QColor(255, 255, 255))):   # the dark outline first, the white core on top
+            p.setPen(QPen(color, width))
+            p.drawLine(16, 4, 16, 28)
+            p.drawLine(4, 16, 28, 16)
+        p.end()
+        _CROSS = QCursor(QPixmap.fromImage(img), 16, 16)
+    return _CROSS
+
+
 CURSORS = {"nw": Qt.SizeFDiagCursor, "se": Qt.SizeFDiagCursor, "ne": Qt.SizeBDiagCursor, "sw": Qt.SizeBDiagCursor, "n": Qt.SizeVerCursor,
            "s": Qt.SizeVerCursor, "e": Qt.SizeHorCursor, "w": Qt.SizeHorCursor, "move": Qt.SizeAllCursor}
 
@@ -598,7 +619,7 @@ class _Overlay(QWidget):
         self.setAttribute(Qt.WA_DeleteOnClose)
         self.setMouseTracking(True)
         self.setFocusPolicy(Qt.StrongFocus)  # (a click on the picture takes the keys back from a box: Enter and the arrows are the picker's)
-        self.setCursor(Qt.CrossCursor)
+        self.setCursor(contrast_cross_cursor())
         self.setGeometry(geometry)
         self.bar = _AdjustBar(self) if owner.model.adjust else None
         self._bar_state = None  # what the bar was last placed for
@@ -861,7 +882,7 @@ class _Overlay(QWidget):
         m.hover(self.to_img(e.position()))
         self.owner.ctrl_is(bool(e.modifiers() & Qt.ControlModifier))
         if m.editing and m._held is None:
-            self.setCursor(CURSORS.get(m.hit(m.now, self.tolerance()), Qt.CrossCursor) if not m.new_drag() else Qt.CrossCursor)
+            self.setCursor(CURSORS.get(m.hit(m.now, self.tolerance()), contrast_cross_cursor()) if not m.new_drag() else contrast_cross_cursor())
         self.owner.update()
 
     def mouseDoubleClickEvent(self, e):
