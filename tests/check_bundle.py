@@ -1,7 +1,7 @@
-"""Fails (exit 1) when a built Sidenote folder holds anything that can reach the network: Qt's network, web, QML or Quick modules
+"""Fails (exit 1) when a built Snapjot folder holds anything that can reach the network: Qt's network, web, QML or Quick modules
 (and the plugins that load them), OpenSSL's TLS, or Python's ssl and socket modules.
 
-usage: python tests/check_bundle.py build/dist/Sidenote
+usage: python tests/check_bundle.py build/dist/Snapjot
 """
 import re
 import sys

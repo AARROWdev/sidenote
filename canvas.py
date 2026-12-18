@@ -960,7 +960,7 @@ class Canvas(QWidget):
         hole.addRect(pic)
         p.save()
         p.setClipPath(around.subtracted(hole))
-        skin.paint_glow(p, self.rect(), strength=0.8)  # (the look's glow in the corner of the picture area; none outside Sidenote's look)
+        skin.paint_glow(p, self.rect(), strength=0.8)  # (the look's glow in the corner of the picture area; none outside Snapjot's look)
         p.restore()
         if out is not None:
             p.drawImage(pic, out)

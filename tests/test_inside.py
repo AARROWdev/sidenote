@@ -173,7 +173,7 @@ def test_a_window_that_does_not_answer_keeps_one_thread_and_the_pointer_on_anoth
         return [(0, 0, 5, 5)]
 
     time.sleep(0.2)
-    base = sum(t.name == "sidenote-inside" for t in threading.enumerate())  # (threads of earlier tests that are still ending)
+    base = sum(t.name == "snapjot-inside" for t in threading.enumerate())  # (threads of earlier tests that are still ending)
     f = inside.InsideFinder(ask, clock=lambda: now[0])
     f.found.connect(lambda h, x, y, parts: got.append((h, x)))
     f.request(1, 1, 1)
@@ -184,7 +184,7 @@ def test_a_window_that_does_not_answer_keeps_one_thread_and_the_pointer_on_anoth
         now[0] += 3
     time.sleep(0.1)
     assert f.restarts == 0 and asked == [(1, 1)]
-    assert sum(t.name == "sidenote-inside" for t in threading.enumerate()) == base + 1
+    assert sum(t.name == "snapjot-inside" for t in threading.enumerate()) == base + 1
     f.request(3, 7, 7)  # another window: one fresh thread answers it
     assert _wait(lambda: (3, 7) in asked) and f.restarts == 1
     _wait(lambda: QApplication.processEvents() or (3, 7) in got)
@@ -194,7 +194,7 @@ def test_a_window_that_does_not_answer_keeps_one_thread_and_the_pointer_on_anoth
     f.request(4, 9, 9)  # and a fourth window while one thread is already given up on: no more threads than that
     time.sleep(0.1)
     assert f.restarts == 1 and (4, 9) not in asked
-    assert sum(t.name == "sidenote-inside" for t in threading.enumerate()) <= base + 2
+    assert sum(t.name == "snapjot-inside" for t in threading.enumerate()) <= base + 2
     stop.set()
     _wait(lambda: QApplication.processEvents() or (4, 9) in got)
     assert (4, 9) in got
@@ -224,7 +224,7 @@ def test_a_walk_stops_when_a_newer_question_is_waiting_or_the_finder_is_closed_a
     _wait(lambda: QApplication.processEvents() or got == [2])
     assert got == [2]  # the cut-short walk sent nothing
     f.close()
-    assert _wait(lambda: not any(t.name == "sidenote-inside" for t in threading.enumerate()))  # (the thread ends with the picker)
+    assert _wait(lambda: not any(t.name == "snapjot-inside" for t in threading.enumerate()))  # (the thread ends with the picker)
 
 
 

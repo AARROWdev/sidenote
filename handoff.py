@@ -1,9 +1,9 @@
-"""A second start of Sidenote hands over to the copy that is running, and the running copy's windows group under one taskbar icon.
+"""A second start of Snapjot hands over to the copy that is running, and the running copy's windows group under one taskbar icon.
 
-  * The running copy owns a named Windows event ("SidenoteShowWindow"). A second start that finds the lock held sets that event (and lets the running copy take the
+  * The running copy owns a named Windows event ("SnapjotShowWindow"). A second start that finds the lock held sets that event (and lets the running copy take the
     front, which Windows only allows with the second start's say-so) and ends without a word; the running copy, which looks at the event a few times a second on its
     window thread (a timer: PySide6's own event notifier cannot take a Windows handle), opens and focuses its main window. Nothing leaves the computer: it is a flag between two programs of one person's session, not a connection.
-  * Sidenote is two programs to the person, in one process: the capture panel ("Sidenote") and the Editor ("Sidenote Editor"). Each has its own event (a second start of
+  * Snapjot is two programs to the person, in one process: the capture panel ("Snapjot") and the Editor ("Snapjot Editor"). Each has its own event (a second start of
     either asks the running copy for its own window), its own shortcut, and its own taskbar identity: the process has APP_ID, and the Editor window carries EDITOR_APP_ID
     (set on the window itself), the same the installer gives its shortcuts, so a pinned icon and its running window are one icon.
 """
@@ -15,10 +15,10 @@ import time
 from ctypes import wintypes
 from typing import Callable, Optional
 
-APP_ID = "Sidenote.Sidenote"  # (also in installer/sidenote.iss, on its shortcuts: a test keeps them equal)
-EDITOR_APP_ID = "Sidenote.Editor"  # (the Editor's shortcuts)
-EVENT_PREFIX = "SidenoteShowWindow-"
-EDITOR_EVENT_PREFIX = "SidenoteShowEditor-"
+APP_ID = "Snapjot.Snapjot"  # (also in installer/snapjot.iss, on its shortcuts: a test keeps them equal)
+EDITOR_APP_ID = "Snapjot.Editor"  # (the Editor's shortcuts)
+EVENT_PREFIX = "SnapjotShowWindow-"
+EDITOR_EVENT_PREFIX = "SnapjotShowEditor-"
 _EVENT_MODIFY_STATE = 0x0002
 _SYNCHRONIZE = 0x00100000
 POLL_MS = 250  # how often the running copy looks at its event
@@ -192,6 +192,94 @@ def relaunch_for(argument: str = "") -> tuple:
     return ('"%s"%s' % (exe, (" " + argument) if argument else ""), exe + ",0")
 
 
+# ---- files to open: a double-clicked project file ----
+OPEN_FOLDER = "open-requests"  # in the data folder: one small file for each file a start was asked to open
+OPEN_MAX_AGE_S = 600  # a request older than this (left by a start that ended before it could hand over) is dropped, not opened later. A start whose
+# running copy cannot hear it removes its own requests at once (cancel_opens), so this only clears what a crash left: long enough for a busy window
+_OPEN_MAX = 50  # at most this many files from one look
+
+
+def queue_open(paths, folder: Optional[str] = None, now: Optional[float] = None) -> list:
+    """Writes one request for each path (made absolute) to the data folder; the running copy, or this one once it has started, opens them (take_opens).
+    Returns the requests written (for cancel_opens)."""
+    import json
+    import os
+    import uuid
+
+    if folder is None:
+        import store
+
+        folder = store.home()
+    where = os.path.join(folder, OPEN_FOLDER)
+    written = []
+    for p in list(paths)[:_OPEN_MAX]:
+        if not isinstance(p, str) or not p:
+            continue
+        try:
+            os.makedirs(where, exist_ok=True)
+            name = "%015d-%s.json" % (int((now if now is not None else time.time()) * 1000), uuid.uuid4().hex[:8])  # (padded: the names sort by time)
+            tmp = os.path.join(where, name + ".tmp")
+            with open(tmp, "w", encoding="utf-8") as f:
+                json.dump({"path": os.path.abspath(p)}, f)
+            os.replace(tmp, os.path.join(where, name))
+            written.append(os.path.join(where, name))
+        except OSError:
+            pass
+    return written
+
+
+def cancel_opens(requests) -> None:
+    """Removes requests this start wrote (queue_open) that nobody will take: the running copy could not be asked."""
+    import os
+
+    for r in requests or ():
+        try:
+            os.remove(r)
+        except OSError:
+            pass
+
+
+def take_opens(folder: Optional[str] = None, now: Optional[float] = None) -> list:
+    """The paths waiting to be opened, oldest first; each request is removed as it is read (an old one is removed unread)."""
+    import json
+    import os
+
+    if folder is None:
+        import store
+
+        folder = store.home()
+    where = os.path.join(folder, OPEN_FOLDER)
+    try:
+        names = sorted(n for n in os.listdir(where) if n.endswith(".json"))
+    except OSError:
+        return []
+    now = time.time() if now is None else now
+    out = []
+    for name in names:
+        full = os.path.join(where, name)
+        try:
+            made = int(name.split("-", 1)[0]) / 1000.0
+        except ValueError:
+            made = None  # (not a name queue_open makes: removed unread)
+        path = None
+        if made is not None and 0 <= now - made <= OPEN_MAX_AGE_S:
+            try:
+                if os.path.getsize(full) <= 64 * 1024:
+                    with open(full, "r", encoding="utf-8") as f:
+                        raw = json.load(f)
+                    if isinstance(raw, dict) and isinstance(raw.get("path"), str) and raw["path"]:
+                        path = raw["path"]
+            except (OSError, ValueError):
+                path = None
+        try:
+            os.remove(full)
+        except OSError:
+            continue  # (a request that cannot be removed is not opened: it would open again at every look)
+        if path is not None and len(out) < _OPEN_MAX:
+            out.append(path)
+    return out
+
+
 class Listener:
     """The running copy's side: makes the event, and calls `on_show` (on the window thread) each time a second start sets it."""
 
@@ -207,7 +295,7 @@ class Listener:
         return bool(self._handle)
 
     def attach(self, on_show: Callable[[], None]):
-        """Starts listening. A start that came before this (while Sidenote was still starting) is answered at once: the event stays set."""
+        """Starts listening. A start that came before this (while Snapjot was still starting) is answered at once: the event stays set."""
         if not self._handle:
             return
         from PySide6.QtCore import QTimer

@@ -1,4 +1,4 @@
-"""Bluebird: the friendly, big-target look for Sidenote's windows that people use all day (the capture window first).
+"""Bluebird: the friendly, big-target look for Snapjot's windows that people use all day (the capture window first).
 
 Built the way suite_style.py is for the Native look: a dict of colors, a stylesheet made from it, and `apply`. The difference is the reach: suite_style.apply
 colors the whole application; Bluebird's `apply(window)` styles ONE window and everything inside it, so the Library, the editor and the dialogs keep the look

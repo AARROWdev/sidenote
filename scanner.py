@@ -20,7 +20,7 @@ import wia
 DPI_CHOICES = (100, 200, 300, 600)
 DEFAULT_DPI = 300
 COLOR_CHOICES = (("color", "Color"), ("gray", "Gray"))
-PREFIX = "sidenote-scan-"  # the private folders (so that an old one that could not be deleted is found again)
+PREFIX = "snapjot-scan-"  # the private folders (so that an old one that could not be deleted is found again)
 TAG = "scanner"
 APP = "Scanner"
 OLD_AFTER_S = 3600

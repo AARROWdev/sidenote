@@ -398,7 +398,7 @@ def own_windows(min_width: int = 40, min_height: int = 30) -> list:
 
 def app_name(hwnd: int = 0) -> str:
     """The name of the program that owns a window (the one in front when `hwnd` is 0), without ".exe": "chrome", "Code". Empty when
-    it cannot be told, and for Sidenote's own windows."""
+    it cannot be told, and for Snapjot's own windows."""
     if sys.platform != "win32":
         return ""
     try:
@@ -552,7 +552,7 @@ def cursor_shot() -> Optional[Tuple[QImage, QPoint, QPoint]]:
 
 def scroll_window_with_input(point: QPoint, notches: int = 3, horizontal: bool = False) -> bool:
     """The fallback for windows that ignore posted wheel messages: the real pointer is moved over the window for a moment, one wheel
-    turn is sent, and the pointer is put back. (This is the only place Sidenote moves the pointer, and only while a scrolling
+    turn is sent, and the pointer is put back. (This is the only place Snapjot moves the pointer, and only while a scrolling
     capture the person asked for is running.)"""
     if sys.platform != "win32":
         return False

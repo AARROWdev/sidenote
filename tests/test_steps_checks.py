@@ -33,7 +33,7 @@ NEUTRAL = "Click here (step 3)"
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -448,7 +448,7 @@ def test_a_refused_hook_leaves_no_describer_thread_and_no_session_behind():
             return False
 
     def uia_threads():
-        return [t for t in threading.enumerate() if t.name == "sidenote-uia"]
+        return [t for t in threading.enumerate() if t.name == "snapjot-uia"]
 
     before = len(uia_threads())
     ctl = make_ctl()
@@ -489,7 +489,7 @@ def test_an_answer_that_comes_before_its_step_is_made_is_used_when_the_step_arri
     settle(1200)
 
 
-def test_clicks_on_any_open_window_of_sidenotes_are_not_steps_and_are_not_offered_as_windows():
+def test_clicks_on_any_open_window_of_snapjots_are_not_steps_and_are_not_offered_as_windows():
     ctl = make_ctl()
     box = QWidget()
     box.setGeometry(1000, 600, 200, 100)

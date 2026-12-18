@@ -153,13 +153,13 @@ def _unregister(hwnd=None, ident: int = 0x5AFE):
 
 
 def check(spec: str, own: Optional[str] = None) -> Tuple[bool, str]:
-    """Whether `spec` can be used as a global hotkey: (ok, a sentence for the person). `own` is the combination Sidenote already
+    """Whether `spec` can be used as a global hotkey: (ok, a sentence for the person). `own` is the combination Snapjot already
     holds for this action (so re-checking the current setting is not reported as a clash with ourselves)."""
     try:
         mods, key = parse(spec)
     except ValueError as e:  # HotkeyError, and anything else a strange text can raise: it is refused, never a crash
         return False, str(e) or "That is not a combination I can use."
-    if own and same(spec, own):  # what Sidenote holds already is not a clash with itself, whatever else is running now
+    if own and same(spec, own):  # what Snapjot holds already is not a clash with itself, whatever else is running now
         return True, ""
     if (mods, key) in RESERVED:
         return False, RESERVED[(mods, key)]
@@ -201,7 +201,7 @@ def _make_filter():
 
 
 class Hotkeys:
-    """The combinations Sidenote holds. `on_press(name)` is called with the action's name when its combination is pressed."""
+    """The combinations Snapjot holds. `on_press(name)` is called with the action's name when its combination is pressed."""
 
     def __init__(self, on_press):
         self._cb = on_press

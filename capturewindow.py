@@ -58,7 +58,7 @@ class CaptureWindow(QWidget):
     def __init__(self, ctl):
         super().__init__(None, Qt.Window)
         self.ctl = ctl
-        self.setWindowTitle("Sidenote: capture")
+        self.setWindowTitle("Snapjot: capture")
         from app import app_icon  # (the program's own icon)
 
         self.setWindowIcon(app_icon())
@@ -71,7 +71,7 @@ class CaptureWindow(QWidget):
         header.setObjectName("bbHeader")
         hl = QHBoxLayout(header)
         hl.setContentsMargins(18, 10, 18, 10)
-        title = QLabel(safetext.plain("Sidenote"))
+        title = QLabel(safetext.plain("Snapjot"))
         hl.addWidget(title)
         hl.addStretch(1)
         outer.addWidget(header)
@@ -359,10 +359,10 @@ class CaptureWindow(QWidget):
 
     # ---- starting ----
     def _begin(self, mode: str, preset: Optional[dict]) -> bool:
-        """The same start as a hotkey (it takes Sidenote's own windows out of the picture itself); a refusal is said, the window stays."""
+        """The same start as a hotkey (it takes Snapjot's own windows out of the picture itself); a refusal is said, the window stays."""
         if not self.ctl.start(mode, preset, False):
             if self.ctl._busy:  # (a start that failed for another reason has said so itself)
-                safetext.plain_message(self, QMessageBox.Information, "Sidenote", "A capture is already running. Finish or stop it first.")
+                safetext.plain_message(self, QMessageBox.Information, "Snapjot", "A capture is already running. Finish or stop it first.")
             return False
         return True
 
@@ -420,13 +420,13 @@ class CaptureWindow(QWidget):
     def save_as_preset(self):
         mode = self.mode
         if mode not in dict(presets.MODES):
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This way of capturing cannot be kept as a preset.")
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This way of capturing cannot be kept as a preset.")
             return
         saved = list(self.ctl.settings.get("presets", []))
         if len(saved) >= presets.MAX_PRESETS:
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", f"There are already {presets.MAX_PRESETS} presets. Remove one in Settings first.")
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", f"There are already {presets.MAX_PRESETS} presets. Remove one in Settings first.")
             return
-        name, ok = QInputDialog.getText(self, "Sidenote", "Name this preset:", text=WAY_LABELS[mode])
+        name, ok = QInputDialog.getText(self, "Snapjot", "Name this preset:", text=WAY_LABELS[mode])
         if not ok:
             return
         name = " ".join(name.split()) or WAY_LABELS[mode]  # (spaces only is no name)

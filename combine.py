@@ -50,7 +50,7 @@ def build(images: Sequence[QImage], layout: str = "grid", columns: int = 2, gap:
     est_w = gap + sum(max(row[c][0] for row in drows if c < len(row)) for c in range(cols)) + gap * cols
     est_h = gap + sum(max(d[1] for d in row) + gap for row in drows)
     if max(est_w, 2 * gap + 200) * est_h > MAX_PIXELS:  # known from the sizes alone: nothing is scaled or allocated for a result that is refused
-        raise ValueError("These pictures put together would be too big for Sidenote.")
+        raise ValueError("These pictures put together would be too big for Snapjot.")
     cells = [_scaled(i, *d) for i, d in zip(imgs, dims)]
     rows = [cells[r:r + cols] for r in range(0, n, cols)]
     col_w = [max(row[c].width() for row in rows if c < len(row)) for c in range(cols)]
@@ -95,7 +95,7 @@ def build(images: Sequence[QImage], layout: str = "grid", columns: int = 2, gap:
         k += len(row)
     total_h = max(1, int(y))
     if total_w * total_h > MAX_PIXELS:
-        raise ValueError("These pictures put together would be too big for Sidenote.")
+        raise ValueError("These pictures put together would be too big for Snapjot.")
     out = QImage(total_w, total_h, QImage.Format_ARGB32)
     if not background:
         out.fill(Qt.transparent)  # "Transparent" in the dialog

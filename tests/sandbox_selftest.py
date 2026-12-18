@@ -2,7 +2,7 @@ r"""Runs checks of the PACKED program inside Windows Sandbox (a throwaway machin
 or keyboard.
 
   python tests/sandbox_selftest.py            the program's real self test: a real screen grab, the real window list, a real key
-                                              press and the exports of a real capture (build\dist\Sidenote)
+                                              press and the exports of a real capture (build\dist\Snapjot)
   python tests/sandbox_selftest.py dpi        the same self test at several display scales (100%, 125%, 150% ...), the scale changed
                                               from inside the Sandbox
   python tests/sandbox_selftest.py repeat 1.25 20
@@ -10,7 +10,11 @@ or keyboard.
                                               whether a check that failed once is a real fault or a one-off; every run's result is kept
   python tests/sandbox_selftest.py installer the installer: silent per-user install, the shortcuts and the start-up entry, the
                                               installed program working, uninstall refused while it runs, uninstall clean
-                                              (dist\SidenoteSetup-<ver>.exe)
+                                              (dist\SnapjotSetup-<ver>.exe)
+  python tests/sandbox_selftest.py upgrade <old SidenoteSetup-*.exe> <a copy of a library folder>
+                                              the upgrade from Sidenote (the name before 0.2.0): the old program installed with
+                                              the library copy, running and pinned, then Snapjot installed over it silently; the
+                                              old program closed and removed, the library moved byte for byte, .sidenote opens
 
 Needs build.ps1 to have run. One Sandbox can run at a time on a PC; a running one is never closed by this script unless it started it.
 """
@@ -23,7 +27,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "build" / "dist" / "Sidenote"
+DIST = ROOT / "build" / "dist" / "Snapjot"
 
 
 def sandbox_pids():
@@ -37,7 +41,7 @@ def run_in_sandbox(folders, command, result_name, timeout=420):
     """folders: [(host folder, sandbox folder, read-only)]. command runs at logon inside. Returns the parsed result JSON."""
     if sandbox_pids():
         sys.exit("a Windows Sandbox is already running: only one can run at a time, and it may not be mine to close")
-    evidence = Path(os.environ.get("SIDENOTE_EVIDENCE") or tempfile.gettempdir()) / ("sidenote-sbx-" + time.strftime("%H%M%S"))
+    evidence = Path(os.environ.get("SNAPJOT_EVIDENCE") or tempfile.gettempdir()) / ("snapjot-sbx-" + time.strftime("%H%M%S"))
     evidence.mkdir(parents=True)
     folders = list(folders) + [(evidence, r"C:\evidence", False)]
     mapped = "".join(
@@ -86,12 +90,40 @@ def _write_sample_pdf(path):
     del app
 
 
+def _write_old_project(path):
+    """A project file as Sidenote saved it (its old format name, .sidenote): made with today's writer, then given the old name."""
+    import zipfile
+
+    os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+    os.environ.setdefault("SNAPJOT_TEST", "1")
+    sys.path.insert(0, str(ROOT))
+    from PySide6.QtGui import QGuiApplication, QImage
+
+    import archive
+    from document import Document
+
+    app = QGuiApplication.instance() or QGuiApplication([])
+    im = QImage(320, 200, QImage.Format_ARGB32)
+    im.fill(0xFF3366AA)
+    new = archive.save_project(Document(im), os.path.join(tempfile.mkdtemp(), "now" + archive.PROJECT_EXT))  # (test mode writes only in temp)
+    with zipfile.ZipFile(new) as z:
+        members = {n: z.read(n) for n in z.namelist()}
+    os.remove(new)
+    meta = json.loads(members["project.json"])
+    meta["format"] = "sidenote-project"
+    members["project.json"] = json.dumps(meta).encode("utf-8")
+    with zipfile.ZipFile(path, "w") as z:
+        for n, b in members.items():
+            z.writestr(n, b)
+    del app
+
+
 def main(argv):
     if argv[1:2] == ["installer"]:
-        setups = sorted((ROOT / "dist").glob("SidenoteSetup-*.exe"))
+        setups = sorted((ROOT / "dist").glob("SnapjotSetup-*.exe"))
         if not setups:
             sys.exit("build the installer first (build.ps1)")
-        setup_dir = Path(os.environ.get("SIDENOTE_EVIDENCE") or tempfile.gettempdir()) / "sidenote-setup-only"
+        setup_dir = Path(os.environ.get("SNAPJOT_EVIDENCE") or tempfile.gettempdir()) / "snapjot-setup-only"
         setup_dir.mkdir(exist_ok=True)
         for old in setup_dir.glob("*"):
             old.unlink()
@@ -101,8 +133,23 @@ def main(argv):
             [(setup_dir, r"C:\setup", True), (ROOT / "tests", r"C:\checks", True)],
             r'powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\checks\installer_check.ps1 &amp; shutdown /s /t 0',
             "installer.json")
+    elif argv[1:2] == ["upgrade"]:
+        setups = sorted((ROOT / "dist").glob("SnapjotSetup-*.exe"))
+        if len(argv) != 4 or not setups or not Path(argv[2]).name.startswith("SidenoteSetup-") or not Path(argv[3]).is_dir():
+            sys.exit("usage: sandbox_selftest.py upgrade <old SidenoteSetup-*.exe> <a copy of a library folder> (after build.ps1)")
+        setup_dir = Path(os.environ.get("SNAPJOT_EVIDENCE") or tempfile.gettempdir()) / "snapjot-upgrade-setup"
+        setup_dir.mkdir(exist_ok=True)
+        for old in setup_dir.glob("*"):
+            old.unlink()
+        for exe in (Path(argv[2]), setups[-1]):
+            (setup_dir / exe.name).write_bytes(exe.read_bytes())
+        _write_old_project(setup_dir / "before-the-rename.sidenote")
+        data, ev = run_in_sandbox(
+            [(setup_dir, r"C:\setup", True), (Path(argv[3]).resolve(), r"C:\library", True), (ROOT / "tests", r"C:\checks", True)],
+            r'powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\checks\upgrade_check.ps1 &amp; shutdown /s /t 0',
+            "upgrade.json", timeout=1200)
     elif argv[1:2] == ["repeat"]:
-        if not (DIST / "Sidenote.exe").exists():
+        if not (DIST / "Snapjot.exe").exists():
             sys.exit("build the program first (build.ps1)")
         usage = "usage: sandbox_selftest.py repeat <scale 1 to 4, e.g. 1.25> <count 1-100>"
         try:
@@ -118,18 +165,18 @@ def main(argv):
             r'powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\checks\dpi_repeat.ps1 -Scale %s -Count %d &amp; shutdown /s /t 0' % (scale, count),
             "repeat.json", timeout=240 + 90 * (count + 1))
     elif argv[1:2] == ["dpi"]:
-        if not (DIST / "Sidenote.exe").exists():
+        if not (DIST / "Snapjot.exe").exists():
             sys.exit("build the program first (build.ps1)")
         data, ev = run_in_sandbox(
             [(DIST, r"C:\app", True), (ROOT / "tests", r"C:\checks", True)],
             r'powershell.exe -NoProfile -ExecutionPolicy Bypass -File C:\checks\dpi_check.ps1 &amp; shutdown /s /t 0',
             "dpi.json", timeout=900)
     else:
-        if not (DIST / "Sidenote.exe").exists():
+        if not (DIST / "Snapjot.exe").exists():
             sys.exit("build the program first (build.ps1)")
         data, ev = run_in_sandbox(
             [(DIST, r"C:\app", True)],
-            r'cmd.exe /c "C:\app\Sidenote.exe --selftest C:\evidence\selftest.json &amp; shutdown /s /t 0"',
+            r'cmd.exe /c "C:\app\Snapjot.exe --selftest C:\evidence\selftest.json &amp; shutdown /s /t 0"',
             "selftest.json")
     report(data, ev)
 

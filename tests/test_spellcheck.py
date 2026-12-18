@@ -215,7 +215,7 @@ def test_the_setting_is_on_by_default_is_kept_and_switches_the_underlines(tmp_pa
     import spellunderline
     import store
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     assert store.load_settings()["spellcheck"] is True
     s = store.load_settings()
     s["spellcheck"] = False
@@ -315,7 +315,7 @@ def test_the_words_chosen_to_ignore_are_forgotten_when_the_last_window_closes(tm
     from conftest import noise_image
     from PySide6.QtCore import QRect
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     c = checker("look at the fox")
     monkeypatch.setattr(spellcheck, "_shared", c)
     ctl = appmod.Controller(grab=lambda: (noise_image(100, 80), QRect(0, 0, 100, 80)), use_tray=False, register_keys=False)

@@ -339,7 +339,7 @@ def send_picture(kind: str, path: str, opener: Optional[Callable[[str], Optional
                 pass
 
 
-PRIVATE_PREFIX = "sidenote-open-office-"  # (starts with the editor's temporary-folder prefix: a folder left by a crash is swept at the next start like the others)
+PRIVATE_PREFIX = "snapjot-open-office-"  # (starts with the editor's temporary-folder prefix: a folder left by a crash is swept at the next start like the others)
 _private: set = set()  # the folders of the pictures that programs are being handed now
 
 
@@ -353,7 +353,7 @@ def _forget_if_gone(folder: str) -> bool:
 
 
 def wipe_private_copies() -> int:
-    """Removes every picture a program is being handed (called when a redaction is made, and when Sidenote quits: a picture from before a redaction must
+    """Removes every picture a program is being handed (called when a redaction is made, and when Snapjot quits: a picture from before a redaction must
     not be left for a slow program to read). A program that already has the file open keeps it; one that has not read it yet finds nothing. Returns how
     many folders are gone."""
     import shutil
@@ -417,7 +417,7 @@ def send_in_background(kind: str, path: str, timeout: float = 30.0, pump: Option
             shutil.rmtree(folder, ignore_errors=True)
             _forget_if_gone(folder)  # (kept on the list while it is still there: a later redaction or quit removes it)
 
-    t = _worker = threading.Thread(target=work, daemon=True, name="sidenote-office")
+    t = _worker = threading.Thread(target=work, daemon=True, name="snapjot-office")
     t.start()
     if pump is None:
         try:
@@ -472,7 +472,7 @@ def _neutral_alt(shape) -> None:
     """The picture's alternative text is a plain sentence: Office may otherwise fill it in with the picture's file path, which holds
     the Windows account name. Best effort: a program that refuses the property keeps the picture all the same."""
     try:
-        shape.put("AlternativeText", "Picture from Sidenote")
+        shape.put("AlternativeText", "Picture from Snapjot")
     except Exception:
         pass
 

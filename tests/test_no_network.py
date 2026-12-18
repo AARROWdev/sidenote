@@ -1,4 +1,4 @@
-"""Sidenote never reaches the network, and neither do the libraries it uses (nothing phones home, nothing checks for updates)."""
+"""Snapjot never reaches the network, and neither do the libraries it uses (nothing phones home, nothing checks for updates)."""
 import ast
 import os
 import re

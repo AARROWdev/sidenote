@@ -348,7 +348,7 @@ class RecordingsDialog(QDialog):
         elif got == "held":
             self.held.add(cid)
             self.msg.say(f"“{title}” could not be deleted: a program still has the video open (close the video player). It stays in the list, "
-                         f"and Sidenote tries again every few seconds while this window is open.", True)
+                         f"and Snapjot tries again every few seconds while this window is open.", True)
             self.retry.start()
             self.refresh(cid)
 

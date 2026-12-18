@@ -5,7 +5,7 @@ The parts, each small and testable with made-up input:
     sound block every 50 ms, a true Pause (nothing is grabbed, written or kept while paused; the time paused is cut out of the file), and
     Stop. Frames and sound go to one writer thread; the file is written through export.ClipWriter, which seals every frame.
   * What is recorded is shown at all times: `RecordBar` (a red dot, the time, what is being recorded, Pause, Stop) stays on top, kept out of
-    the picture. Sidenote's own windows are kept out of the picture too.
+    the picture. Snapjot's own windows are kept out of the picture too.
   * Sound is OFF unless ticked for this one recording; a source is opened when it starts and closed when it ends. Nothing listens at any
     other time.
 """
@@ -81,7 +81,7 @@ class _Writer(threading.Thread):
     """Writes frames and sound to the file, off the screen's thread. Holds one frame back so each is written with the time it was on screen."""
 
     def __init__(self, clip: "export.ClipWriter", fps: int):
-        super().__init__(daemon=True, name="sidenote-recorder")
+        super().__init__(daemon=True, name="snapjot-recorder")
         self.clip = clip
         self.fps = fps
         self.q: "queue.Queue" = queue.Queue(maxsize=QUEUE_FRAMES * 4)
@@ -577,7 +577,7 @@ class Recorder(QObject):
         note = self.note
         if w.is_alive():  # the disk did not answer: the file is left to the thread that has it (nothing else touches it)
             self._set("done")
-            self.finished.emit("", "The recording could not be saved: the drive did not answer in time. The unfinished file is removed the next time Sidenote starts.")
+            self.finished.emit("", "The recording could not be saved: the drive did not answer in time. The unfinished file is removed the next time Snapjot starts.")
             return
         try:
             if w.frames == 0:

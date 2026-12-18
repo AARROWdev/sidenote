@@ -23,7 +23,7 @@ def _doc(title="one"):
 
 def test_a_project_file_round_trips_and_gets_a_new_id(tmp_path):
     d = _doc()
-    p = archive.save_project(d, str(tmp_path / "x.sidenote"))
+    p = archive.save_project(d, str(tmp_path / "x.snapjot"))
     assert os.path.exists(p) and not os.path.exists(p + ".part")
     back, why = archive.load_project(p)
     assert why == "" and back.id != d.id and back.title == "one" and back.tags == ["a"]
@@ -35,7 +35,7 @@ def test_a_redaction_in_a_project_file_is_final(tmp_path):
     d = Document(noise_image(60, 40, seed=5))
     before = d.base.pixelColor(10, 10)
     d.redact(QRect(0, 0, 30, 30))
-    p = archive.save_project(d, str(tmp_path / "r.sidenote"))
+    p = archive.save_project(d, str(tmp_path / "r.snapjot"))
     back, _ = archive.load_project(p)
     assert back.base.pixelColor(10, 10) != before  # the pixels under the redaction are not in the file
 
@@ -49,7 +49,7 @@ def _zip(path, members):
 
 def test_bad_project_files_are_refused_not_trusted(tmp_path):
     d = _doc()
-    good = archive.save_project(d, str(tmp_path / "g.sidenote"))
+    good = archive.save_project(d, str(tmp_path / "g.snapjot"))
     z = zipfile.ZipFile(good)
     png, js = z.read("base.png"), z.read("doc.json")
     head = json.dumps({"format": archive.PROJECT_FORMAT}).encode()
@@ -65,12 +65,12 @@ def test_bad_project_files_are_refused_not_trusted(tmp_path):
     for name, path in cases.items():
         doc, why = archive.load_project(path)
         assert doc is None and why, name
-    assert archive.load_project(str(tmp_path / "missing.sidenote"))[0] is None
+    assert archive.load_project(str(tmp_path / "missing.snapjot"))[0] is None
 
 
 def test_a_project_file_that_claims_to_be_huge_is_refused_before_it_is_read(tmp_path, monkeypatch):
     d = _doc()
-    good = archive.save_project(d, str(tmp_path / "g.sidenote"))
+    good = archive.save_project(d, str(tmp_path / "g.snapjot"))
     monkeypatch.setattr(store, "MAX_JSON", 10)
     assert archive.load_project(good)[0] is None
     monkeypatch.undo()
@@ -145,7 +145,7 @@ def test_a_capture_over_qts_default_limit_goes_through_a_project_a_backup_and_ba
     d.title = "huge"
     store.save(d)
     assert store.load(d.id) is not None
-    back, why = archive.load_project(archive.save_project(d, str(tmp_path / "h.sidenote")))
+    back, why = archive.load_project(archive.save_project(d, str(tmp_path / "h.snapjot")))
     assert why == "" and back.base.size() == big.size()
     z = str(tmp_path / "h.zip")
     assert archive.write_backup(z) == (1, [])
@@ -166,7 +166,7 @@ def test_the_readers_survive_corrupt_and_crafted_members(tmp_path):
     import shutil
 
     d = _doc()
-    good = archive.save_project(d, str(tmp_path / "g.sidenote"))
+    good = archive.save_project(d, str(tmp_path / "g.snapjot"))
     z = zipfile.ZipFile(good)
     png, js = z.read("base.png"), z.read("doc.json")
     head = json.dumps({"format": archive.PROJECT_FORMAT}).encode()
@@ -178,7 +178,7 @@ def test_the_readers_survive_corrupt_and_crafted_members(tmp_path):
     for member in ("project.json", "doc.json", "base.png"):
         for blob in junk:
             members = {"project.json": head, "doc.json": js, "base.png": png, member: blob}
-            doc, why = archive.load_project(_zip(tmp_path / f"f{n}.sidenote", members))
+            doc, why = archive.load_project(_zip(tmp_path / f"f{n}.snapjot", members))
             n += 1
             assert doc is not None or why  # a document, or a reason
     bid = "abcdef012345"
@@ -218,19 +218,19 @@ def test_members_that_are_not_pngs_are_refused_under_the_name_of_one(tmp_path):
     from PySide6.QtGui import QImage
 
     d = _doc()
-    good = archive.save_project(d, str(tmp_path / "g.sidenote"))
+    good = archive.save_project(d, str(tmp_path / "g.snapjot"))
     z = zipfile.ZipFile(good)
     buf = QBuffer()
     buf.open(QIODevice.WriteOnly)
     QImage(20, 20, QImage.Format_ARGB32).save(buf, "BMP")
     head = json.dumps({"format": archive.PROJECT_FORMAT}).encode()
-    doc, why = archive.load_project(_zip(tmp_path / "bmp.sidenote", {"project.json": head, "doc.json": z.read("doc.json"), "base.png": bytes(buf.data())}))
+    doc, why = archive.load_project(_zip(tmp_path / "bmp.snapjot", {"project.json": head, "doc.json": z.read("doc.json"), "base.png": bytes(buf.data())}))
     assert doc is None and why
 
 
 def test_a_project_or_backup_on_a_network_path_is_not_opened():
     bs = chr(92)
-    doc, why = archive.load_project(bs * 2 + "server" + bs + "share" + bs + "a.sidenote")
+    doc, why = archive.load_project(bs * 2 + "server" + bs + "share" + bs + "a.snapjot")
     assert doc is None and "other computers" in why
     with pytest.raises(ValueError, match="other computers"):
         archive.restore_backup("//server/share/a.zip")
@@ -239,32 +239,32 @@ def test_a_project_or_backup_on_a_network_path_is_not_opened():
 def test_test_mode_refuses_project_backup_and_library_folder_outside_the_temporary_folders(tmp_path):
     home = os.path.expanduser("~")
     d = _doc()
-    for call in (lambda: archive.save_project(d, os.path.join(home, "never.sidenote")), lambda: archive.write_backup(os.path.join(home, "never.zip"))):
+    for call in (lambda: archive.save_project(d, os.path.join(home, "never.snapjot")), lambda: archive.write_backup(os.path.join(home, "never.zip"))):
         with pytest.raises(OSError, match="refused in test mode"):
             call()
-    assert not os.path.exists(os.path.join(home, "never.sidenote")) and not os.path.exists(os.path.join(home, "never.zip"))
+    assert not os.path.exists(os.path.join(home, "never.snapjot")) and not os.path.exists(os.path.join(home, "never.zip"))
     got, why = store.check_library_folder(os.path.join(home, "Documents"))
     assert got is None and "refused in test mode" in why
     assert not os.path.exists(os.path.join(home, "Documents", store.LIBRARY_FOLDER_NAME))
     assert store.check_library_folder(str(tmp_path / "ok"))[0] is not None
 
 
-def test_sidenote_data_alone_does_not_switch_test_mode_on(monkeypatch):
+def test_snapjot_data_alone_does_not_switch_test_mode_on(monkeypatch):
     monkeypatch.delitem(__import__("sys").modules, "pytest", raising=False)
     monkeypatch.delenv("PYTEST_CURRENT_TEST", raising=False)
-    monkeypatch.delenv("SIDENOTE_TEST", raising=False)
-    monkeypatch.setenv("SIDENOTE_DATA", "C:/anything")
+    monkeypatch.delenv("SNAPJOT_TEST", raising=False)
+    monkeypatch.setenv("SNAPJOT_DATA", "C:/anything")
     assert not store.in_test_mode()
-    monkeypatch.setenv("SIDENOTE_TEST", "1")
+    monkeypatch.setenv("SNAPJOT_TEST", "1")
     assert store.in_test_mode()
 
 
 def test_load_project_tells_apart_a_wrong_file_a_missing_one_and_a_fault(tmp_path, monkeypatch):
-    bad = tmp_path / "x.sidenote"
+    bad = tmp_path / "x.snapjot"
     bad.write_bytes(b"not a zip at all")
-    assert archive.load_project(str(bad))[1] == "That is not a Sidenote project file."
-    assert "could not be read" in archive.load_project(str(tmp_path / "missing.sidenote"))[1]
-    good = tmp_path / "g.sidenote"
+    assert archive.load_project(str(bad))[1] == "That is not a Snapjot project file."
+    assert "could not be read" in archive.load_project(str(tmp_path / "missing.snapjot"))[1]
+    good = tmp_path / "g.snapjot"
     from document import Document
     from PySide6.QtGui import QColor, QImage
 
@@ -274,4 +274,4 @@ def test_load_project_tells_apart_a_wrong_file_a_missing_one_and_a_fault(tmp_pat
     monkeypatch.setattr(archive, "_decode", lambda png: (_ for _ in ()).throw(MemoryError()))
     assert "not enough memory" in archive.load_project(str(good))[1]
     monkeypatch.setattr(archive, "_decode", lambda png: (_ for _ in ()).throw(RuntimeError("bug")))
-    assert "RuntimeError" in archive.load_project(str(good))[1] and "not a Sidenote project" not in archive.load_project(str(good))[1]
+    assert "RuntimeError" in archive.load_project(str(good))[1] and "not a Snapjot project" not in archive.load_project(str(good))[1]

@@ -1,4 +1,4 @@
-"""Preset files: export to a .sidepresets file and import from one. The file is not trusted: size, types, names, hotkeys and the limit are all checked, and
+"""Preset files: export to a .snappresets file and import from one. The file is not trusted: size, types, names, hotkeys and the limit are all checked, and
 nothing in it is ever run. File names come from fakes of the file dialogs; nothing touches a real folder but the test's own."""
 import json
 import os
@@ -14,7 +14,7 @@ import store
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
 
 
@@ -27,7 +27,7 @@ def file_of(obj) -> bytes:
 
 
 def good(items, version=1):
-    return file_of({"format": "sidenote-presets", "version": version, "presets": items})
+    return file_of({"format": "snapjot-presets", "version": version, "presets": items})
 
 
 # ---- the file format ----
@@ -35,9 +35,9 @@ def test_the_file_is_json_with_a_format_a_version_and_only_the_known_fields():
     items = [P("One", "window", "Ctrl+Alt+Shift+1", delay=5, effects=["border", "shadow"], output="file"), P("Two")]
     text = presets.export_text(items)
     doc = json.loads(text)
-    assert doc["format"] == "sidenote-presets" and doc["version"] == 1 and doc["presets"] == items
+    assert doc["format"] == "snapjot-presets" and doc["version"] == 1 and doc["presets"] == items
     assert set(doc) == {"format", "version", "presets"} and all(set(p) == {"name", "mode", "delay", "effects", "output", "hotkey"} for p in doc["presets"])
-    assert presets.FILE_EXT == ".sidepresets" and "*.sidepresets" in presets.FILE_FILTER
+    assert presets.FILE_EXT == ".snappresets" and "*.snappresets" in presets.FILE_FILTER
 
 
 def test_a_file_written_and_read_back_gives_the_same_presets_including_odd_names():
@@ -55,22 +55,22 @@ def test_exporting_more_than_the_limit_writes_only_the_limit():
 # ---- hostile files ----
 @pytest.mark.parametrize("data", [
     b"", b"not json", b"\xff\xfe\x00bad bytes", b"[]", b"[1, 2, 3]", b"null", b"42", b'"text"', b"{}", b'{"format": "other", "version": 1, "presets": []}',
-    b'{"format": "sidenote-presets"}', b'{"format": "sidenote-presets", "version": "1", "presets": []}', b'{"format": "sidenote-presets", "version": true, "presets": []}',
-    b'{"format": "sidenote-presets", "version": 0, "presets": []}', b'{"format": "sidenote-presets", "version": 1.0, "presets": []}',
+    b'{"format": "snapjot-presets"}', b'{"format": "snapjot-presets", "version": "1", "presets": []}', b'{"format": "snapjot-presets", "version": true, "presets": []}',
+    b'{"format": "snapjot-presets", "version": 0, "presets": []}', b'{"format": "snapjot-presets", "version": 1.0, "presets": []}',
     b"[" * 150_000, b'{"a":' * 30_000, b"1" * 190_000,
 ])
 def test_a_file_that_is_not_ours_is_refused_with_a_plain_sentence(data):
     with pytest.raises(presets.FileError) as e:
         presets.read_file(data)
-    assert str(e.value) == "That is not a Sidenote preset file."
+    assert str(e.value) == "That is not a Snapjot preset file."
 
 
-def test_a_file_without_a_list_of_presets_or_from_a_newer_sidenote_says_so():
+def test_a_file_without_a_list_of_presets_or_from_a_newer_snapjot_says_so():
     with pytest.raises(presets.FileError, match="no presets"):
-        presets.read_file(file_of({"format": "sidenote-presets", "version": 1, "presets": {"a": 1}}))
-    with pytest.raises(presets.FileError, match="newer Sidenote"):
+        presets.read_file(file_of({"format": "snapjot-presets", "version": 1, "presets": {"a": 1}}))
+    with pytest.raises(presets.FileError, match="newer Snapjot"):
         presets.read_file(good([], version=2))
-    with pytest.raises(presets.FileError, match="newer Sidenote"):
+    with pytest.raises(presets.FileError, match="newer Snapjot"):
         presets.read_file(good([], version=10 ** 30))
 
 
@@ -157,8 +157,8 @@ def test_a_hotkey_that_clashes_is_left_off_and_the_preset_is_still_added():
     by = {p["name"]: p["hotkey"] for p in r["added"]}
     assert by == {"A": "", "B": "", "C": "", "D": "Ctrl+Alt+Shift+2", "E": "", "F": "", "G": "Ctrl+Alt+Shift+3", "H": ""}
     why = {name: w for name, _spec, w in r["dropped"]}
-    assert why == {"A": "an action of Sidenote already uses it", "B": "another preset already uses it", "C": "it is not a combination Sidenote can use",
-                   "E": "another preset already uses it", "F": "it is not a combination Sidenote can use"}
+    assert why == {"A": "an action of Snapjot already uses it", "B": "another preset already uses it", "C": "it is not a combination Snapjot can use",
+                   "E": "another preset already uses it", "F": "it is not a combination Snapjot can use"}
     assert [spec for _n, spec, _w in r["dropped"]][:2] == ["PrintScreen", "ctrl + alt + shift + 1"]
 
 
@@ -182,7 +182,7 @@ def test_the_sentences_that_say_what_an_import_will_do_are_plain_and_short_lists
     assert "2 preset(s) will be added: Docs 2, Web." in text and "“Docs” is added as “Docs 2”, because that name is taken." in text
     assert "“Docs 2” is added without its hotkey Ctrl+Alt+Shift+1: another preset already uses it." in text
     assert "1 entry in the file was not a preset and was left out." in text
-    assert "2 preset(s) used a way or setting this Sidenote does not know" in text
+    assert "2 preset(s) used a way or setting this Snapjot does not know" in text
     many = presets.merge([], [P(f"Same", hotkey="PrintScreen") for _ in range(20)], ["PrintScreen"])
     lines = presets.describe_merge(many).splitlines()
     assert len(lines) <= 14 and "more were renamed the same way" in presets.describe_merge(many) and "more were added without their hotkey" in presets.describe_merge(many)
@@ -213,41 +213,41 @@ def test_export_all_writes_every_preset_to_the_chosen_file_and_adds_the_ending(q
     items = [P("One", hotkey="Ctrl+Alt+Shift+1"), P("Two", "window"), P("Three")]
     d, f = dialog(items, save=str(tmp_path / "mine"))
     assert d.export_presets() is True
-    path = tmp_path / "mine.sidepresets"
-    assert path.exists() and not (tmp_path / "mine").exists() and f.saves == ["Sidenote presets.sidepresets"]
+    path = tmp_path / "mine.snappresets"
+    assert path.exists() and not (tmp_path / "mine").exists() and f.saves == ["Snapjot presets.snappresets"]
     assert presets.read_file(path.read_bytes())["presets"] == items and "3 preset(s)" in d.note.text() and f.said == []
-    d2, f2 = dialog(save=str(tmp_path / "again.SIDEPRESETS"))  # (an ending in capitals is an ending)
+    d2, f2 = dialog(save=str(tmp_path / "again.SNAPPRESETS"))  # (an ending in capitals is an ending)
     d2.items = [P("Z")]
-    assert d2.export_presets() and (tmp_path / "again.SIDEPRESETS").exists() and not (tmp_path / "again.SIDEPRESETS.sidepresets").exists()
+    assert d2.export_presets() and (tmp_path / "again.SNAPPRESETS").exists() and not (tmp_path / "again.SNAPPRESETS.snappresets").exists()
 
 
 def test_export_this_one_writes_only_the_chosen_preset(qapp, tmp_path):
-    d, f = dialog([P("One"), P("Two"), P("Three")], save=str(tmp_path / "x.sidepresets"))
+    d, f = dialog([P("One"), P("Two"), P("Three")], save=str(tmp_path / "x.snappresets"))
     d.list.setCurrentRow(1)
     assert d.export_presets(selected_only=True)
-    assert [p["name"] for p in presets.read_file((tmp_path / "x.sidepresets").read_bytes())["presets"]] == ["Two"]
-    assert f.saves == ["Two.sidepresets"]
+    assert [p["name"] for p in presets.read_file((tmp_path / "x.snappresets").read_bytes())["presets"]] == ["Two"]
+    assert f.saves == ["Two.snappresets"]
 
 
 def test_a_canceled_export_or_an_empty_list_or_an_unwritable_place_writes_nothing_and_says_so(qapp, tmp_path):
     d, f = dialog([P("One")], save="")
     assert d.export_presets() is False and f.said == [] and list(tmp_path.iterdir()) == []
-    e, g = dialog([], save=str(tmp_path / "e.sidepresets"))
-    assert e.export_presets() is False and g.said == ["There are no presets to export."] and not (tmp_path / "e.sidepresets").exists()
-    h, i = dialog([P("One")], save=str(tmp_path / "no such folder" / "h.sidepresets"))
+    e, g = dialog([], save=str(tmp_path / "e.snappresets"))
+    assert e.export_presets() is False and g.said == ["There are no presets to export."] and not (tmp_path / "e.snappresets").exists()
+    h, i = dialog([P("One")], save=str(tmp_path / "no such folder" / "h.snappresets"))
     assert h.export_presets() is False and len(i.said) == 1 and i.said[0].startswith("The presets could not be saved:")
 
 
 def test_a_failed_export_does_not_damage_a_file_that_was_there(qapp, tmp_path, monkeypatch):
-    path = tmp_path / "keep.sidepresets"
+    path = tmp_path / "keep.snappresets"
     path.write_bytes(b"OLD")
     d, f = dialog([P("One")], save=str(path))
     monkeypatch.setattr(os, "replace", lambda *a: (_ for _ in ()).throw(OSError("busy")))
-    assert d.export_presets() is False and path.read_bytes() == b"OLD" and f.said and not [n for n in os.listdir(tmp_path) if n != "keep.sidepresets"]
+    assert d.export_presets() is False and path.read_bytes() == b"OLD" and f.said and not [n for n in os.listdir(tmp_path) if n != "keep.snappresets"]
 
 
 def test_import_adds_after_the_ones_there_after_showing_what_will_be_added(qapp, tmp_path):
-    path = tmp_path / "in.sidepresets"
+    path = tmp_path / "in.snappresets"
     path.write_bytes(good([{"name": "Docs", "mode": "window"}, {"name": "New", "hotkey": "PrintScreen"}, {"name": "Other", "hotkey": "Ctrl+Alt+Shift+4"}]))
     d, f = dialog([P("Docs"), P("Mine")], taken=["PrintScreen"], open_=str(path))
     assert d.import_presets() is True
@@ -258,7 +258,7 @@ def test_import_adds_after_the_ones_there_after_showing_what_will_be_added(qapp,
 
 
 def test_saying_no_to_an_import_adds_nothing(qapp, tmp_path):
-    path = tmp_path / "in.sidepresets"
+    path = tmp_path / "in.snappresets"
     path.write_bytes(good([{"name": "New"}]))
     d, f = dialog([P("Mine")], open_=str(path), yes=False)
     assert d.import_presets() is False and [p["name"] for p in d.items] == ["Mine"] and len(f.asked) == 1
@@ -267,22 +267,22 @@ def test_saying_no_to_an_import_adds_nothing(qapp, tmp_path):
 def test_a_canceled_open_or_a_bad_file_adds_nothing_and_says_why(qapp, tmp_path):
     d, f = dialog([P("Mine")], open_="")
     assert d.import_presets() is False and f.said == [] and f.asked == []
-    bad = tmp_path / "bad.sidepresets"
+    bad = tmp_path / "bad.snappresets"
     bad.write_bytes(b"MZ\x90\x00 not presets")
     d.ask_open = lambda: str(bad)
-    assert d.import_presets() is False and f.said == ["That is not a Sidenote preset file."] and [p["name"] for p in d.items] == ["Mine"]
-    huge = tmp_path / "huge.sidepresets"
+    assert d.import_presets() is False and f.said == ["That is not a Snapjot preset file."] and [p["name"] for p in d.items] == ["Mine"]
+    huge = tmp_path / "huge.snappresets"
     huge.write_bytes(b"x" * (200 * 1024 + 5))
     d.ask_open = lambda: str(huge)
     assert d.import_presets() is False and "too big" in f.said[-1]
-    d.ask_open = lambda: str(tmp_path / "missing.sidepresets")
+    d.ask_open = lambda: str(tmp_path / "missing.snappresets")
     assert d.import_presets() is False and f.said[-1].startswith("That file could not be read:")
     d.ask_open = lambda: str(tmp_path)  # (a folder)
     assert d.import_presets() is False and f.said[-1].startswith("That file could not be read:")
 
 
 def test_a_file_with_nothing_to_add_says_so_and_asks_nothing(qapp, tmp_path):
-    path = tmp_path / "empty.sidepresets"
+    path = tmp_path / "empty.snappresets"
     path.write_bytes(good([]))
     d, f = dialog([P("Mine")], open_=str(path))
     assert d.import_presets() is False and f.said == ["There are no presets in that file."] and f.asked == []
@@ -291,7 +291,7 @@ def test_a_file_with_nothing_to_add_says_so_and_asks_nothing(qapp, tmp_path):
 
 
 def test_import_into_a_full_list_adds_nothing_and_says_the_limit(qapp, tmp_path):
-    path = tmp_path / "in.sidepresets"
+    path = tmp_path / "in.snappresets"
     path.write_bytes(good([{"name": "New"}]))
     d, f = dialog([P(f"E{i}") for i in range(60)], open_=str(path))
     assert d.import_presets() is False and len(d.items) == 60
@@ -299,7 +299,7 @@ def test_import_into_a_full_list_adds_nothing_and_says_the_limit(qapp, tmp_path)
 
 
 def test_import_of_a_hundred_presets_fills_the_list_to_sixty_and_tells_how_many_were_left(qapp, tmp_path):
-    path = tmp_path / "in.sidepresets"
+    path = tmp_path / "in.snappresets"
     path.write_bytes(good([{"name": f"Name{i}"} for i in range(100)]))
     d, f = dialog([P("Mine")], open_=str(path))
     assert d.import_presets() is True and len(d.items) == 60 and d.list.count() == 60 and not d.add_btn.isEnabled()
@@ -308,9 +308,9 @@ def test_import_of_a_hundred_presets_fills_the_list_to_sixty_and_tells_how_many_
 
 def test_a_file_exported_here_imports_into_an_empty_list_unchanged(qapp, tmp_path):
     items = [P("A", "region", "Ctrl+Alt+Shift+1", delay=3, effects=["sepia"], output="file"), P("B", "panorama", "", output="clipboard"), P("C & D")]
-    d, f = dialog(items, save=str(tmp_path / "rt.sidepresets"))
+    d, f = dialog(items, save=str(tmp_path / "rt.snappresets"))
     d.export_presets()
-    e, g = dialog([], open_=str(tmp_path / "rt.sidepresets"))
+    e, g = dialog([], open_=str(tmp_path / "rt.snappresets"))
     assert e.import_presets() and e.result_presets() == items and g.said == []
 
 

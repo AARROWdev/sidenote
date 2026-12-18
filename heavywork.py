@@ -18,7 +18,7 @@ SLOW_AFTER = 1_500_000  # work on this many pixels (or more) goes to a worker th
 MIN_SHOW_MS = 50  # the progress window (which blocks the window it belongs to) comes up when the work takes longer than this
 SHOW_AT_ONCE = 6_000_000  # work on this many pixels or more takes a good while whatever it is: its progress window is up before the work starts (a timer callback can come late while the worker holds the interpreter)
 
-STILL_BUSY = "Sidenote is still finishing the last change. Try again in a moment."
+STILL_BUSY = "Snapjot is still finishing the last change. Try again in a moment."
 NOT_ENOUGH_MEMORY = "There is not enough memory for this on this computer. Crop the picture first."
 CANCELLED = "Canceled: the picture was not changed."
 
@@ -131,7 +131,7 @@ def run(func: Callable[[Check], object], pixels: int, label: str, window=None) -
         loop.quit()
 
     dlg = QProgressDialog(label, "Cancel", 0, 0, parent)
-    dlg.setWindowTitle("Sidenote")
+    dlg.setWindowTitle("Snapjot")
     dlg.setWindowModality(Qt.WindowModal)
     dlg.setMinimumDuration(2_000_000_000)  # (it is shown by the timer below, not by the dialog's own idea of when)
     dlg.setAutoClose(False)

@@ -15,7 +15,7 @@ from document import Document
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
 
 
 def solid_doc(color, w=320, h=200, title=""):

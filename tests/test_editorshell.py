@@ -1,6 +1,6 @@
 from conftest import as_static
 import safetext
-"""The Sidenote Editor window: the grid of captures and the open captures are pages of one window, one shown at a time (editorshell.py)."""
+"""The Snapjot Editor window: the grid of captures and the open captures are pages of one window, one shown at a time (editorshell.py)."""
 import os
 import pytest
 from PySide6.QtCore import QRect, Qt
@@ -18,7 +18,7 @@ FAKE = (noise_image(400, 300, seed=3), QRect(0, 0, 400, 300))
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -49,7 +49,7 @@ def test_every_capture_opens_in_the_one_editor_window_and_the_newest_is_shown():
     a, b = two_captures(ctl)
     shell = ctl.shell
     assert a.window() is shell and b.window() is shell
-    assert shell.windowTitle().startswith("Sidenote Editor")
+    assert shell.windowTitle().startswith("Snapjot Editor")
     assert shell.current_editor() is b and not shell.showing_library()
     assert shell.stack.count() == 3 and shell.stack.widget(0) is ctl.library  # (the grid first, then one page for each capture)
     assert shell.isVisible() and not a.isVisible() and b.isVisible()  # (one capture at a time)
@@ -124,9 +124,9 @@ def test_closing_the_open_capture_goes_back_to_the_grid_and_the_window_title_fol
     b.title.textEdited.emit("Login page")
     b.canvas.doc.title = "Login page"
     shell.retitle()
-    assert shell.windowTitle() == "Sidenote Editor: Login page"
+    assert shell.windowTitle() == "Snapjot Editor: Login page"
     b.close()
-    assert ctl.editors == [a] and shell.showing_library() and shell.windowTitle() == "Sidenote Editor"
+    assert ctl.editors == [a] and shell.showing_library() and shell.windowTitle() == "Snapjot Editor"
     a.close()
     assert ctl.editors == [] and shell.showing_library() and shell.stack.count() == 1
 
@@ -593,7 +593,7 @@ def test_a_refused_close_leaves_no_page_to_come_back_to_later(monkeypatch):
 def test_the_window_title_drops_step_words_when_a_redaction_removes_them(tmp_path, monkeypatch):
     """the window title (taskbar, Alt+Tab, screen-share pickers) is refreshed when the words are removed, not only when the
     page changes. Expected: after the removal the title holds the neutral sentence."""
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     ctl = make()
     words = "Click “Invoice 4471 for Jane Doe” button"
     d, _ = appmod._new_document(noise_image(120, 80, seed=25), "", "S")

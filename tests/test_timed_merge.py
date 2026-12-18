@@ -96,14 +96,14 @@ class Ed:
         pass
 
 
-def test_quit_does_not_cancel_a_waiting_capture_when_sidenote_does_not_quit(isolated):
+def test_quit_does_not_cancel_a_waiting_capture_when_snapjot_does_not_quit(isolated):
     ctl = make(isolated)
     screen_target(ctl)
     ctl.ask_when = lambda now: now + 600
     ctl.start("scheduled")
     job = ctl.timed
     ctl.editors.append(Ed())
-    ctl.quit()  # an editor stays open: Sidenote keeps running
+    ctl.quit()  # an editor stays open: Snapjot keeps running
     assert ctl.timed is job and not job.over
     ctl.editors.clear()
     ctl.quit()
@@ -212,15 +212,15 @@ def test_a_preset_name_with_characters_a_file_name_cannot_hold_is_made_safe_and_
     from test_presets_files import P, dialog
 
     d, f = dialog([P("Area 1/2: a*b?")], save=str(tmp_path / "backup"))
-    (tmp_path / "backup.sidepresets").write_text("old")
+    (tmp_path / "backup.snappresets").write_text("old")
     f.yes = False
-    assert d.export_presets(selected_only=False) is False and (tmp_path / "backup.sidepresets").read_text() == "old"
+    assert d.export_presets(selected_only=False) is False and (tmp_path / "backup.snappresets").read_text() == "old"
     assert f.asked and "already exists" in f.asked[-1]
     f.yes = True
-    assert d.export_presets() is True and (tmp_path / "backup.sidepresets").read_text() != "old"
+    assert d.export_presets() is True and (tmp_path / "backup.snappresets").read_text() != "old"
     d.list.setCurrentRow(0)
     d.export_presets(selected_only=True)
-    assert f.saves[-1] == "Area 1-2- a-b-.sidepresets" and not any(c in f.saves[-1] for c in '/\\:*?"<>|')
+    assert f.saves[-1] == "Area 1-2- a-b-.snappresets" and not any(c in f.saves[-1] for c in '/\\:*?"<>|')
 
 
 def test_the_hotkey_text_of_a_file_cannot_write_lines_into_the_import_question():

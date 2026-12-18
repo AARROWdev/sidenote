@@ -186,7 +186,7 @@ def test_a_refusal_from_the_program_is_said_in_a_sentence_and_an_unknown_name_to
 
 @needs_windows
 def test_a_program_that_is_not_registered_is_not_open():
-    assert officecom._active("Sidenote.NoSuchProgram.1") is None
+    assert officecom._active("Snapjot.NoSuchProgram.1") is None
 
 
 class WordText:
@@ -425,8 +425,8 @@ def test_a_picture_wider_than_the_text_in_word_is_made_as_wide_as_the_text_in_pr
         officecom.send_picture("word", picture(tmp_path), opener=lambda progid: app)
         return [c for c in log if c[0].startswith("put.")]
 
-    assert run(1440.0) == [("put.AlternativeText", "Picture from Sidenote"), ("put.LockAspectRatio", True), ("put.Width", 468.0)], "a 1920 px capture (1440 pt) in a 6.5 inch (468 pt) column"
-    assert run(300.0) == [("put.AlternativeText", "Picture from Sidenote")], "a small one is left alone (its size is not changed; its alt text is plain)"
+    assert run(1440.0) == [("put.AlternativeText", "Picture from Snapjot"), ("put.LockAspectRatio", True), ("put.Width", 468.0)], "a 1920 px capture (1440 pt) in a 6.5 inch (468 pt) column"
+    assert run(300.0) == [("put.AlternativeText", "Picture from Snapjot")], "a small one is left alone (its size is not changed; its alt text is plain)"
 
 
 def test_a_big_capture_on_an_excel_sheet_is_made_to_fit_a_normal_window_in_proportion(tmp_path):

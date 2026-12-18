@@ -284,7 +284,7 @@ def test_a_drag_stays_on_the_screen_it_started_on_and_the_bar_is_on_the_screen_o
 def quiet(monkeypatch, tmp_path):
     import hotkeys
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())

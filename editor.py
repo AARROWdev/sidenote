@@ -87,7 +87,7 @@ class DragHandle(QLabel):
         drag.exec(Qt.CopyAction)
 
 
-TEMP_PREFIX = "sidenote-open-"
+TEMP_PREFIX = "snapjot-open-"
 
 
 def sweep_temp(folder: Optional[str] = None, max_age_days: float = 1.0, now: Optional[float] = None, prefix: str = TEMP_PREFIX) -> int:
@@ -324,7 +324,7 @@ class Editor(QMainWindow):
         self.unkept = ""  # why the last save failed ("" while the capture is kept as it is)
         self.waiting = False  # opened while the shown capture could not be kept: not shown yet (the strip marks it)
         self.setAttribute(Qt.WA_DeleteOnClose, True)
-        self.setWindowTitle("Sidenote")
+        self.setWindowTitle("Snapjot")
         self.resize(1240, 800)
 
         # tools: one row of icons across the top (the less used ones are under "More"), the chosen tool's properties in the panel on the right
@@ -837,7 +837,7 @@ class Editor(QMainWindow):
         self.join_badge.setFlat(True)
         self.join_badge.setCursor(Qt.PointingHandCursor)
         self.join_badge.setObjectName("joinwarn")  # (its color and weight come from the look)
-        self.join_badge.clicked.connect(lambda: safetext.plain_message(self, QMessageBox.Information, "Sidenote", self.canvas.doc.join_warning))
+        self.join_badge.clicked.connect(lambda: safetext.plain_message(self, QMessageBox.Information, "Snapjot", self.canvas.doc.join_warning))
         self.status.addPermanentWidget(self.join_badge)
         self._show_join_badge()
 
@@ -1302,7 +1302,7 @@ class Editor(QMainWindow):
 
         base = self.canvas.doc.base
         if base.width() * base.height() > effects.MAX_SIMPLIFY_PIXELS:
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This picture is too big to simplify (over 25 million pixels). Crop it first.")
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This picture is too big to simplify (over 25 million pixels). Crop it first.")
             return
         v = self._ask(imagedialogs.SimplifyDialog(base, self))
         del base  # (the dialog is gone: this window does not hold on to the picture either)
@@ -1321,7 +1321,7 @@ class Editor(QMainWindow):
 
         doc = self.canvas.doc
         if doc.base.width() * doc.base.height() > pixels.MAX_WAND_PIXELS:
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This picture is too big for the background to be taken out (over 40 million pixels). Crop it first.")
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This picture is too big for the background to be taken out (over 40 million pixels). Crop it first.")
             return
         v = self._ask(imagedialogs.BackgroundDialog(doc.base, self))
         if v is not None:
@@ -1339,7 +1339,7 @@ class Editor(QMainWindow):
         import ocr
 
         if not ocr.available():
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This computer has no text recognition language installed. Add one in Windows Settings, "
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This computer has no text recognition language installed. Add one in Windows Settings, "
                                     "Time and language, Language and region.")
             return
         self._read_text_of_picture(None, self._details_read, "Looking for private details…")
@@ -1375,7 +1375,7 @@ class Editor(QMainWindow):
 
         if err:
             self.status.showMessage(err, 8000)
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", err)
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", err)
             return
         import dataclasses
 
@@ -1383,7 +1383,7 @@ class Editor(QMainWindow):
         self.last_matches = [dataclasses.replace(m, text="") for m in matches]  # the boxes and kinds only: never the private words
         if not matches:
             self.status.showMessage("No emails, numbers or addresses were found.", 6000)
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "No emails, phone, card or ID numbers, or IP or web addresses were found.\n\n" + autoredact.LIMITS)
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "No emails, phone, card or ID numbers, or IP or web addresses were found.\n\n" + autoredact.LIMITS)
             return
         self.status.showMessage(f"Found {len(matches)} possible details.", 4000)
         self.canvas.cancel()  # a drag in progress is dropped first: while the dialog is up, no stale drag can redact or keep redo steps
@@ -1400,7 +1400,7 @@ class Editor(QMainWindow):
         import ocr
 
         if not ocr.available():
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This computer has no text recognition language installed. Add one in Windows Settings, "
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This computer has no text recognition language installed. Add one in Windows Settings, "
                                     "Time and language, Language and region.")
             return
         self._words_at = QPoint(pt)
@@ -1411,7 +1411,7 @@ class Editor(QMainWindow):
 
         if err:
             self.status.showMessage(err, 8000)
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", err)
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", err)
             return
         line = textedit.line_at(result, self._words_at)
         if line is None:
@@ -1435,7 +1435,7 @@ class Editor(QMainWindow):
         import ocr
 
         if not ocr.available():
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "This computer has no text recognition language installed. Add one in Windows Settings, "
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "This computer has no text recognition language installed. Add one in Windows Settings, "
                                     "Time and language, Language and region.")
             return
         mine = QRect(area) if area is not None else None  # (this reading's own area: a second reading does not change it)
@@ -1444,7 +1444,7 @@ class Editor(QMainWindow):
     def _text_read(self, result, err, area=None):
         if err:
             self.status.showMessage(err, 8000)
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", err)
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", err)
             return
         text = result.text.strip()
         if not text:
@@ -1568,7 +1568,7 @@ class Editor(QMainWindow):
                 export.print_image(self.canvas.doc, printer, margin, dark)
                 self.status.showMessage("Sent to the printer." + warn, 6000)
             except OSError as e:
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def _temp_file(self) -> str:
         """The finished picture as a file in a folder of its own (removed when this window closes)."""
@@ -1595,7 +1595,7 @@ class Editor(QMainWindow):
             self.status.showMessage("Opened the picture in another program: changes made there are not brought back, and the file is "
                                     "deleted when this window closes." + self._temp_warn, 10000)
         except OSError as e:
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def send_to_office(self, kind: str):
         """The finished picture (gated like any export) embedded in the Word, PowerPoint or Excel document that is open now. While the program is being waited
@@ -1627,7 +1627,7 @@ class Editor(QMainWindow):
                 told(shown, failed)
             return
         if failed:
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", shown)
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", shown)
         else:
             self.status.showMessage(shown, 10000)
 
@@ -1918,7 +1918,7 @@ class Editor(QMainWindow):
             self.autosave.stop()
             if not self.save_library():
                 self.autosave.start()  # and tried again
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", f"The change to the picture of \u201c{plain(self._name_for_boxes())}\u201d could not be kept in the library, so the library still "
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", f"The change to the picture of \u201c{plain(self._name_for_boxes())}\u201d could not be kept in the library, so the library still "
                                     "holds the picture as it was before it (a redaction is not yet in it):\n\n" + self.save_error)
 
     def _mark_dirty(self):
@@ -1976,7 +1976,7 @@ class Editor(QMainWindow):
             store.save_settings(self.settings)
         except OSError:
             pass
-        box = QMessageBox(QMessageBox.Information, "Sidenote", "Redactions are permanent once saved.\n\nSidenote saves a redaction at once, "
+        box = QMessageBox(QMessageBox.Information, "Snapjot", "Redactions are permanent once saved.\n\nSnapjot saves a redaction at once, "
                           "so it cannot be undone after that: the covered pixels are gone from the picture for good.", QMessageBox.Ok, self)
         box.setAttribute(Qt.WA_DeleteOnClose, True)
         box.setWindowModality(Qt.NonModal)
@@ -2086,22 +2086,22 @@ class Editor(QMainWindow):
                         pass
                 self.status.showMessage("Saved " + path + warn, 8000 if warn else 6000)
             except OSError as e:
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def save_project(self):
         warn = self._before_export()
         name = export.safe_name(self.canvas.doc.title, "capture")
-        path, _ = QFileDialog.getSaveFileName(self, "Save a project file", os.path.join(self.default_folder(), name + ".sidenote"),
-                                              "Sidenote project (*.sidenote)")
+        path, _ = QFileDialog.getSaveFileName(self, "Save a project file", os.path.join(self.default_folder(), name + archive.PROJECT_EXT),
+                                              "Snapjot project (*" + archive.PROJECT_EXT + ")")
         if path:
-            if not path.lower().endswith(".sidenote"):
-                path += ".sidenote"
+            if not archive.is_project_file(path):  # (a name typed with the old ending, .sidenote, is kept: it opens as a project all the same)
+                path += archive.PROJECT_EXT
             try:
                 archive.save_project(self.canvas.doc, path)
                 self.status.showMessage("Saved the project " + path + ". It holds the whole picture with its notes, tags, the program name and "
                                         "any blur marks (a blur does not hide anything: redact, then save)." + warn, 12000)
             except OSError as e:
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def export_md(self):
         warn = self._before_export()
@@ -2111,7 +2111,7 @@ class Editor(QMainWindow):
                 r = export.export_markdown(self.canvas.doc, folder)
                 self.status.showMessage("Wrote " + r["markdown"] + warn, 8000 if warn else 6000)
             except OSError as e:
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def ask_unsaved(self, error: str) -> str:
         """The capture could not be kept as the person left it: "retry", "stay" or "leave" (asked, so tests can answer)."""
@@ -2122,7 +2122,7 @@ class Editor(QMainWindow):
             shell.show_editor(self, save_current=False)  # the question sits over the capture it is about
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Warning)
-        box.setWindowTitle("Sidenote")
+        box.setWindowTitle("Snapjot")
         box.setText(plain(f"Your changes to \u201c{self._name_for_boxes()}\u201d could not be kept in the library:\n\n" + error))
         retry = box.addButton("Try again", QMessageBox.AcceptRole)
         stay = box.addButton("Keep editing", QMessageBox.RejectRole)
@@ -2163,7 +2163,7 @@ class Editor(QMainWindow):
                     if not self._remove_unsafe_copy():
                         self._closing = False
                         self._back_to = None
-                        e.ignore()  # the original is still in the library: Sidenote does not close as if it were safe
+                        e.ignore()  # the original is still in the library: Snapjot does not close as if it were safe
                         return
                     break
         self.autosave.stop()
@@ -2215,12 +2215,12 @@ class Editor(QMainWindow):
         try:
             what = store.discard_copy(doc)  # (the one place that decides)
         except (OSError, ValueError) as e:
-            safetext.plain_message(self, QMessageBox.Warning, "Sidenote", "The original picture is still in the library: it could not be removed "
+            safetext.plain_message(self, QMessageBox.Warning, "Snapjot", "The original picture is still in the library: it could not be removed "
                                 f"({e}). This window stays open so that nothing is lost. Close whatever is holding the file "
                                 "(a virus scanner, say) and try again.")
             return False
         if what == "busy":
-            safetext.plain_message(self, QMessageBox.Information, "Sidenote", "The capture is being read by an export, a guide or Combine right now. Try again in a moment.")
+            safetext.plain_message(self, QMessageBox.Information, "Snapjot", "The capture is being read by an export, a guide or Combine right now. Try again in a moment.")
             return False
         if what == "kept":
             return True  # the library copy has every redaction there is; only marks or the title were lost

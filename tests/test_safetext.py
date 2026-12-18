@@ -26,7 +26,7 @@ def test_a_message_box_is_plain_text(qapp, monkeypatch):
         return QMessageBox.Ok
 
     monkeypatch.setattr(QMessageBox, "exec", fake_exec)
-    safetext.plain_message(None, QMessageBox.Question, "Sidenote", HOSTILE)
+    safetext.plain_message(None, QMessageBox.Question, "Snapjot", HOSTILE)
     assert seen["format"] == safetext.Qt.PlainText and seen["text"] == HOSTILE
 
 

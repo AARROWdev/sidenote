@@ -1,4 +1,4 @@
-"""The dusk look in Sidenote: the setting, the picker in Settings, the live change, the capture window's palette and the widths (Inter is wider)."""
+"""The dusk look in Snapjot: the setting, the picker in Settings, the live change, the capture window's palette and the widths (Inter is wider)."""
 import json
 import os
 import re
@@ -373,7 +373,7 @@ def test_the_glow_is_drawn_in_the_thumbnails_the_editors_picture_area_and_the_ca
 
 
 LONG_FAILURE = ("This recording could not be opened: [WinError 32] The process cannot access the file because it is being used by another process: "
-                "'C:\\Folder\\someone\\Data\\Local\\Sidenote\\recordings\\0a1b2c3d\\video.mp4' (try again in a moment).")
+                "'C:\\Folder\\someone\\Data\\Local\\Snapjot\\recordings\\0a1b2c3d\\video.mp4' (try again in a moment).")
 
 
 @pytest.mark.parametrize("n", (1, 7, 12, 13, 18))
@@ -521,8 +521,8 @@ def test_the_picker_opens_on_the_saved_look_and_the_look_comes_back_at_start(mon
     dlg = appmod.SettingsDialog(ctl.settings, ctl.hk, None)
     assert dlg.look.currentIndex() == 6 and dlg.look.currentData() == 7
     import inspect
-    import sidenote
-    src = inspect.getsource(sidenote.main)
+    import snapjot
+    src = inspect.getsource(snapjot.main)
     assert 'apply_look(store.load_settings().get("theme", 1))' in src  # the saved look, not a fixed one, at start
     t = appmod.apply_look(store.load_settings().get("theme", 1))
     assert t["number"] == 7 and t["accent"] in QApplication.instance().styleSheet()

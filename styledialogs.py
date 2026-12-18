@@ -22,7 +22,7 @@ class ThemeDialog(QDialog):
         self.ask_color = ask_color or self._dialog_color
         self.colors: List[str] = ["#d9480f", "#1971c2", "#2f9e44", "#f08c00"]
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(safetext.plain("A theme is a palette of 4 to 8 colors. Sidenote makes a set of styles for every tool from it, and shows\nthe colors in the editor while the theme is in use.")))
+        lay.addWidget(QLabel(safetext.plain("A theme is a palette of 4 to 8 colors. Snapjot makes a set of styles for every tool from it, and shows\nthe colors in the editor while the theme is in use.")))
         self.list = QListWidget()
         self.list.itemDoubleClicked.connect(lambda _i: self.use())
         lay.addWidget(self.list)
@@ -145,21 +145,21 @@ class ThemeDialog(QDialog):
             self.info.setText("Choose a theme to export.")
             return
         import export as _export
-        path, _ = QFileDialog.getSaveFileName(self, "Export theme", _export.safe_name(name) + ".sidenote-theme.json", "Theme (*.json)")
+        path, _ = QFileDialog.getSaveFileName(self, "Export theme", _export.safe_name(name) + ".snapjot-theme.json", "Theme (*.json)")
         if path:
             try:
                 with open(path, "w", encoding="utf-8") as f:  # (colors and style numbers only: no picture is involved)
                     f.write(styles.export_theme(t))
                 self.info.setText("Exported " + path)
             except OSError as e:
-                safetext.plain_message(self, QMessageBox.Warning, "Sidenote", str(e))
+                safetext.plain_message(self, QMessageBox.Warning, "Snapjot", str(e))
 
     def import_file(self):
         path, _ = QFileDialog.getOpenFileName(self, "Import theme", "", "Theme (*.json)")
         if not path:
             return
         if store.is_network(path):
-            self.info.setText("Sidenote does not open files on other computers. Copy the file to this computer first.")
+            self.info.setText("Snapjot does not open files on other computers. Copy the file to this computer first.")
             return
         try:
             with open(path, "r", encoding="utf-8") as f:

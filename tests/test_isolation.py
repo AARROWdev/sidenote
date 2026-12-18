@@ -1,5 +1,5 @@
 """a test that leaves a dirty Editor open must not be able to write its capture into the NEXT test's data folder (the editor's 1.5 s autosave
-timer fires whenever a later test pumps events, and store.home() reads SIDENOTE_DATA at call time)."""
+timer fires whenever a later test pumps events, and store.home() reads SNAPJOT_DATA at call time)."""
 import conftest
 import store
 from document import Document
@@ -9,7 +9,7 @@ from PySide6.QtTest import QTest
 
 
 def test_a_dirty_editor_left_open_is_closed_and_its_autosave_stopped_between_tests(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "first"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "first"))
     ed = Editor(Document(noise_image(80, 60, seed=4)), settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))
     ed.show()
     ed._dirty = True  # (what a test that edits and ends without closing leaves)
@@ -17,7 +17,7 @@ def test_a_dirty_editor_left_open_is_closed_and_its_autosave_stopped_between_tes
     ed.autosave.start()
     assert conftest.close_live_editors() == 1
     assert not ed.isVisible() and not ed.autosave.isActive()
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "second"))  # the next test's folder ...
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "second"))  # the next test's folder ...
     QTest.qWait(200)  # ... while it pumps events for a while
     assert store.entries() == [], "nothing from the earlier test was written into it"
 

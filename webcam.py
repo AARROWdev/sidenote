@@ -81,7 +81,7 @@ class Camera:
         self._lock = threading.Lock()
         self._stop = threading.Event()
         self._released = False
-        self._thread = threading.Thread(target=self._run, daemon=True, name="sidenote-camera")
+        self._thread = threading.Thread(target=self._run, daemon=True, name="snapjot-camera")
         self._thread.start()
 
     @property
@@ -181,7 +181,7 @@ class Camera:
         if self._thread.is_alive():
             abort = getattr(self._reader, "abort_camera", None)
             if abort is not None:  # (in a thread of its own: a shut-down that hangs in the driver must not hold the caller, whatever it does)
-                threading.Thread(target=self._abort, args=(abort,), daemon=True, name="sidenote-camera-abort").start()
+                threading.Thread(target=self._abort, args=(abort,), daemon=True, name="snapjot-camera-abort").start()
             self._thread.join(timeout=force)
         if self._thread.is_alive():
             hold(self)

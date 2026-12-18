@@ -1,4 +1,4 @@
-"""The built program (build/dist/Sidenote), when it has been built: it holds nothing that can reach the network and it runs."""
+"""The built program (build/dist/Snapjot), when it has been built: it holds nothing that can reach the network and it runs."""
 import os
 import sys
 from pathlib import Path
@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
-DIST = ROOT / "build" / "dist" / "Sidenote"
-pytestmark = pytest.mark.skipif(not (DIST / "Sidenote.exe").exists() or sys.platform != "win32", reason="not built (run build.ps1)")
+DIST = ROOT / "build" / "dist" / "Snapjot"
+pytestmark = pytest.mark.skipif(not (DIST / "Snapjot.exe").exists() or sys.platform != "win32", reason="not built (run build.ps1)")
 
 
 def test_the_built_folder_holds_nothing_that_can_reach_the_network():
@@ -21,7 +21,7 @@ def test_the_built_program_starts_and_does_its_work_on_a_hidden_desktop():
     sys.path.insert(0, str(ROOT / "tests"))
     from hidden import run_command
 
-    res = run_command(lambda result: f'"{DIST / "Sidenote.exe"}" --smoke "{result}"', str(DIST), timeout=120)
+    res = run_command(lambda result: f'"{DIST / "Snapjot.exe"}" --smoke "{result}"', str(DIST), timeout=120)
     assert res.get("ok") is True, res
     assert res["network_modules"] == [] and res["icon"] is True
 
@@ -29,7 +29,7 @@ def test_the_built_program_starts_and_does_its_work_on_a_hidden_desktop():
 def test_the_self_test_refuses_to_run_outside_the_sandbox(tmp_path):
     import subprocess
 
-    r = subprocess.run([str(DIST / "Sidenote.exe"), "--selftest", str(tmp_path / "x.json")], capture_output=True, text=True, timeout=60)
+    r = subprocess.run([str(DIST / "Snapjot.exe"), "--selftest", str(tmp_path / "x.json")], capture_output=True, text=True, timeout=60)
     assert r.returncode == 2 and not (tmp_path / "x.json").exists()
 
 

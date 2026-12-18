@@ -10,7 +10,7 @@ from document import Document
 
 
 def test_a_locked_doc_json_leaves_the_redaction_unsaved(qapp, tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=7))
     d.id = "0123456789ab"
     store.save(d)
@@ -33,7 +33,7 @@ def test_an_undo_cannot_save_the_picture_from_before_a_redaction(qapp, tmp_path,
     """a redaction is kept in the library; an undo or rollback that goes back before it is refused, and the saved file keeps the redaction."""
     from PySide6.QtGui import QColor
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=9))
     d.id = "fedcba987654"
     before = d.base.copy()
@@ -58,7 +58,7 @@ def test_a_failed_save_after_a_redaction_leaves_no_old_preview(qapp, tmp_path, m
     before the redaction) must not stay in the library. Expected: no thumb.png is left behind."""
     import os
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=23))
     d.id = "5ca1ab1e0004"
     store.save(d)
@@ -85,7 +85,7 @@ def test_a_failed_document_write_leaves_the_old_picture_on_disk(qapp, tmp_path, 
 
     from PySide6.QtGui import QImage
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=26))
     d.id = "5ca1ab1e0006"
     store.save(d)

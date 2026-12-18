@@ -22,7 +22,7 @@ NONE_FOUND = "No open menu was found. Open the menu, then press the key, or use 
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -298,7 +298,7 @@ def test_the_capture_window_lists_the_menu_way_and_starts_it_with_the_wait(monke
     assert world.looked == 0 and ctl._busy  # the window waits before it looks
     world.open = [SECOND]  # the person opens the menu while it waits
     QTest.qWait(1400)
-    assert world.looked == 0 and not ctl.editors, "(a click on Sidenote closes a menu: from here the wait is at least 3 seconds, however little was chosen)"
+    assert world.looked == 0 and not ctl.editors, "(a click on Snapjot closes a menu: from here the wait is at least 3 seconds, however little was chosen)"
     QTest.qWait(1900)
     assert len(ctl.editors) == 1 and ctl.editors[0].canvas.doc.base.size() == SECOND.rect.size()
     close_all(ctl)

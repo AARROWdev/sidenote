@@ -1,4 +1,4 @@
-"""Getting a capture out of Sidenote: a PNG file, the clipboard, a Markdown page, or a step guide made of several captures.
+"""Getting a capture out of Snapjot: a PNG file, the clipboard, a Markdown page, or a step guide made of several captures.
 
 Every way out draws the picture with `render.render`, from the document's picture as it is (a redacted area is already
 destroyed in it), so none of them can bring back what was redacted.
@@ -134,7 +134,7 @@ def save_image(doc: Document, path: str, with_margin: bool = True, dark: bool = 
         raise OSError("Saving outside the temporary folder is refused in test mode: " + path)
     fmt = IMAGE_FORMATS.get(os.path.splitext(path)[1].lower())
     if fmt is None:
-        raise OSError("Sidenote saves .png, .jpg, .bmp, .tif, .webp and .pdf: " + path)
+        raise OSError("Snapjot saves .png, .jpg, .bmp, .tif, .webp and .pdf: " + path)
     folder = os.path.dirname(os.path.abspath(path))
     os.makedirs(folder, exist_ok=True)
     img = render(doc, with_margin, dark)
@@ -228,13 +228,13 @@ def _gate(doc: Document):
 
 
 # Windows keeps what is copied in the clipboard history (Win+V) and, if the person turned it on, sends it to their other devices.
-# A picture Sidenote copies may have held something that was later redacted, so it asks Windows not to keep or upload it, and to
+# A picture Snapjot copies may have held something that was later redacted, so it asks Windows not to keep or upload it, and to
 # keep clipboard monitors away from it. (The names are Windows' own; a DWORD of 0 means "no".)
 CLIPBOARD_NO_HISTORY = ("CanIncludeInClipboardHistory", "CanUploadToCloudClipboard")
 CLIPBOARD_NO_MONITOR = "ExcludeClipboardContentFromMonitorProcessing"
 
 
-CLIP_TOKEN = "application/x-sidenote-clip"  # marks what Sidenote itself put on the clipboard, so it never clears what the person copied since
+CLIP_TOKEN = "application/x-snapjot-clip"  # marks what Snapjot itself put on the clipboard, so it never clears what the person copied since
 _last_token = ""
 
 
@@ -247,7 +247,7 @@ def _mark_ours(md: QMimeData):
 
 
 def clipboard_is_ours() -> bool:
-    """Whether the clipboard still holds what Sidenote last put there (nothing was copied over it since)."""
+    """Whether the clipboard still holds what Snapjot last put there (nothing was copied over it since)."""
     md = QGuiApplication.clipboard().mimeData()
     return bool(_last_token) and md is not None and md.hasFormat(CLIP_TOKEN) and bytes(md.data(CLIP_TOKEN)).decode("ascii", "ignore") == _last_token
 
@@ -476,7 +476,7 @@ def export_batch(ids, folder: str, ext: str = ".png", max_width: int = 0, max_he
 
     ext = ext.lower()
     if ext not in IMAGE_FORMATS:
-        raise ValueError("Sidenote saves .png, .jpg, .bmp, .tif, .webp and .pdf.")
+        raise ValueError("Snapjot saves .png, .jpg, .bmp, .tif, .webp and .pdf.")
     ids = list(ids)[:MAX_BATCH]
     if not ids:
         raise ValueError("There is nothing to export.")

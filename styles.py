@@ -18,7 +18,8 @@ MAX_THEMES = 8
 MIN_COLORS, MAX_COLORS = 4, 8
 MAX_NAME = 40
 MAX_FILE = 200_000
-THEME_FORMAT = "sidenote-theme"
+THEME_FORMAT = "snapjot-theme"
+_THEME_FORMATS = (THEME_FORMAT, "sidenote-theme")  # (a theme exported before the program was renamed, 0.1)
 
 _HEX = re.compile(r"#[0-9a-fA-F]{6}")
 
@@ -191,6 +192,16 @@ def clean_library(raw) -> dict:
     themes = [t for t in (clean_theme(t) for t in (raw.get("themes") or [])[:MAX_THEMES] if isinstance(t, dict)) if t]
     names = [t["name"] for t in themes]
     active = raw.get("active") if raw.get("active") in names else ""
+    if OLD_STARTER_NAME in names and STARTER_NAME not in names:  # the starter theme saved before the rename takes the new name; its favorites follow it
+        t = themes[names.index(OLD_STARTER_NAME)]
+        before = [s["id"] for items in t["styles"].values() for s in items]
+        t["name"] = STARTER_NAME
+        _theme_ids(STARTER_NAME, t["styles"])
+        moved = dict(zip(before, (s["id"] for items in t["styles"].values() for s in items)))  # (style by style, in order: two styles of one name are still two)
+        for f in fav:
+            if f.get("id") in moved:
+                f["id"] = moved[f["id"]]
+        active = STARTER_NAME if active == OLD_STARTER_NAME else active
     return {"styles": clean_styles_by_tool(raw.get("styles")), "favorites": fav, "themes": themes, "active": active}
 
 
@@ -198,7 +209,8 @@ def empty_library() -> dict:
     return clean_library({})
 
 
-STARTER_NAME = "Sidenote starter"
+STARTER_NAME = "Snapjot starter"
+OLD_STARTER_NAME = "Sidenote starter"  # (its name before the program was renamed: clean_library gives a saved one the new name)
 # the eight colors of the starter (its dots, too): red (the default color), orange, yellow (the highlighter), green, blue, navy, black, white
 STARTER_COLORS = ("#ff3b30", "#ff7a3d", "#ffd23f", "#34c759", "#2f7de1", "#1b3a6b", "#111111", "#ffffff")
 STARTER_NAMES = {"#ff3b30": "Red", "#ff7a3d": "Orange", "#ffd23f": "Yellow", "#34c759": "Green", "#2f7de1": "Blue",
@@ -463,7 +475,7 @@ def import_theme(text: str) -> Tuple[Optional[dict], str]:
         raw = json.loads(text)
     except (ValueError, RecursionError):  # (a file of 150000 "[" is nested too deeply to read)
         return None, "That is not a theme file."
-    if not isinstance(raw, dict) or raw.get("format") != THEME_FORMAT:
-        return None, "That is not a Sidenote theme file."
+    if not isinstance(raw, dict) or raw.get("format") not in _THEME_FORMATS:
+        return None, "That is not a Snapjot theme file."
     t = clean_theme(raw)
     return (t, "") if t else (None, "That theme file has no name or fewer than 4 colors.")

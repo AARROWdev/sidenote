@@ -141,7 +141,7 @@ def test_every_file_the_library_writes_has_the_redaction_destroyed(tmp_path, mon
 
     import store
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d, orig = redacted_doc("block")
     store.save(d)
     folder = store.capture_path(d.id)

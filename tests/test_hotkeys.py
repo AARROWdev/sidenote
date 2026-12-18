@@ -9,9 +9,9 @@ import hotkeys
 from hotkeys import HotkeyError, MOD_ALT, MOD_CONTROL, MOD_SHIFT, MOD_WIN, check, describe, parse
 
 windows_only = pytest.mark.skipif(sys.platform != "win32", reason="needs Windows")
-# These register a real combination for a moment in the developer's own session: only when asked for (SIDENOTE_REAL_WINDOWS=1).
-real_keys = pytest.mark.skipif(sys.platform != "win32" or not os.environ.get("SIDENOTE_REAL_WINDOWS"),
-                               reason="registers a real hotkey: set SIDENOTE_REAL_WINDOWS=1")
+# These register a real combination for a moment in the developer's own session: only when asked for (SNAPJOT_REAL_WINDOWS=1).
+real_keys = pytest.mark.skipif(sys.platform != "win32" or not os.environ.get("SNAPJOT_REAL_WINDOWS"),
+                               reason="registers a real hotkey: set SNAPJOT_REAL_WINDOWS=1")
 RARE = "Ctrl+Alt+Shift+F22"
 
 

@@ -65,7 +65,7 @@ def _samples(raw: bytes, bits: int, is_float: bool) -> List[float]:
     if bits == 24:
         n = len(raw) // 3
         return [int.from_bytes(raw[i * 3:i * 3 + 3], "little", signed=True) / 8388608.0 for i in range(n)]
-    raise AudioError(f"Sidenote cannot read {bits}-bit sound from this device.")
+    raise AudioError(f"Snapjot cannot read {bits}-bit sound from this device.")
 
 
 def convert(raw: bytes, channels: int, rate: int, bits: int, is_float: bool, carry: Optional[Tuple[float, float]] = None,
@@ -196,7 +196,7 @@ class AudioSource:
     def _why(self, hr: int):
         code = hr & 0xFFFFFFFF
         if code == E_ACCESSDENIED:
-            raise AudioError("Windows is not letting Sidenote use the microphone. Allow it in Settings > Privacy > Microphone, then try again.")
+            raise AudioError("Windows is not letting Snapjot use the microphone. Allow it in Settings > Privacy > Microphone, then try again.")
         if code == AUDCLNT_E_DEVICE_IN_USE:
             raise AudioError("Another program is using that sound device exclusively.")
         raise AudioError(f"Windows could not open the sound device (0x{code:08X}).")

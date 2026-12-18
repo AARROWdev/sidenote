@@ -1,4 +1,4 @@
-"""Files that hold a capture away from the library: one editable project file (.sidenote), and a backup of the whole library.
+"""Files that hold a capture away from the library: one editable project file (.snapjot), and a backup of the whole library.
 
 Both are zip files made from the library's own pictures and notes. Nothing is ever extracted by name to the disk: members are read
 by exact name, their sizes are checked before and while they are read, pictures are decoded and written again by the library, so a
@@ -21,8 +21,18 @@ import export
 import store
 from document import SCHEMA, Document
 
-PROJECT_FORMAT = "sidenote-project"
-BACKUP_FORMAT = "sidenote-backup"
+PROJECT_FORMAT = "snapjot-project"
+BACKUP_FORMAT = "snapjot-backup"
+PROJECT_EXT = ".snapjot"  # what a project file is saved as
+PROJECT_EXTS = (PROJECT_EXT, ".sidenote")  # what opens as one: .sidenote is a project file from before the program was renamed (0.1)
+PROJECT_FILTER = "Snapjot project (*.snapjot *.sidenote)"
+_PROJECT_FORMATS = (PROJECT_FORMAT, "sidenote-project")  # (the name inside a file from before the rename)
+_BACKUP_FORMATS = (BACKUP_FORMAT, "sidenote-backup")
+
+
+def is_project_file(path: str) -> bool:
+    """Whether a path is named as a project file (either ending, in any case)."""
+    return path.lower().endswith(PROJECT_EXTS)
 MAX_PICTURE_BYTES = 700_000_000  # a PNG of noise at store.MAX_PIXELS is about 480 MB
 MAX_PROJECT_FILE = 800_000_000
 MAX_BACKUP_MEMBERS = 20000
@@ -113,14 +123,14 @@ def save_project(doc: Document, path: str) -> str:
 def load_project(path: str) -> Tuple[Optional[Document], str]:
     """A document from a project file: (document, "") or (None, why not). It gets a new id, so opening a project never replaces a capture."""
     if store.is_network(path):
-        return None, "Sidenote does not open files on other computers. Copy the file to this computer first."
+        return None, "Snapjot does not open files on other computers. Copy the file to this computer first."
     try:
         if os.path.getsize(path) > MAX_PROJECT_FILE:
             return None, "That project file is too big."
         with zipfile.ZipFile(path) as z:
             head = _json_dict(_read_member(z, "project.json", 1000))
-            if head is None or head.get("format") != PROJECT_FORMAT:
-                return None, "That is not a Sidenote project file."
+            if head is None or head.get("format") not in _PROJECT_FORMATS:
+                return None, "That is not a Snapjot project file."
             js = _read_member(z, "doc.json", store.MAX_JSON)
             png = _read_member(z, "base.png", MAX_PICTURE_BYTES)
         if js is None or png is None:
@@ -136,7 +146,7 @@ def load_project(path: str) -> Tuple[Optional[Document], str]:
         doc.created = time.time()
         return doc, ""
     except zipfile.BadZipFile:
-        return None, "That is not a Sidenote project file."
+        return None, "That is not a Snapjot project file."
     except MemoryError:
         return None, "There is not enough memory to open that project file."
     except OSError as e:
@@ -190,15 +200,15 @@ def restore_backup(path: str) -> Tuple[int, int, int]:
     backup at all."""
     restored = skipped = bad = 0
     if store.is_network(path):
-        raise ValueError("Sidenote does not open files on other computers. Copy the file to this computer first.")
+        raise ValueError("Snapjot does not open files on other computers. Copy the file to this computer first.")
     try:
         z = zipfile.ZipFile(path)
     except Exception as e:  # not a zip, unreadable
-        raise ValueError("That is not a Sidenote backup file.") from e
+        raise ValueError("That is not a Snapjot backup file.") from e
     with z:
         try:
             head = _json_dict(_read_member(z, "backup.json", 1000))
-            if head is None or head.get("format") != BACKUP_FORMAT:
+            if head is None or head.get("format") not in _BACKUP_FORMATS:
                 raise ValueError("not a backup")
             ids: List[str] = []
             seen = set()
@@ -211,9 +221,9 @@ def restore_backup(path: str) -> Tuple[int, int, int]:
                     else:
                         bad += 1  # beyond the limit: said, not dropped silently
         except ValueError as e:
-            raise ValueError("That is not a Sidenote backup file.") from e
+            raise ValueError("That is not a Snapjot backup file.") from e
         except Exception as e:
-            raise ValueError("That is not a Sidenote backup file.") from e
+            raise ValueError("That is not a Snapjot backup file.") from e
         for cid in ids:
             try:
                 if os.path.exists(os.path.join(store.captures_dir(), cid, "doc.json")):

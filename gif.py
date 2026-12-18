@@ -1,4 +1,4 @@
-"""An animated GIF encoder of Sidenote's own (no Pillow, no numpy): a shared palette chosen from the frames, Qt's own (fast, compiled)
+"""An animated GIF encoder of Snapjot's own (no Pillow, no numpy): a shared palette chosen from the frames, Qt's own (fast, compiled)
 nearest-color or dithered mapping to it, only the part of each frame that changed, and a GIF LZW compressor.
 
 It only builds the bytes of a GIF from pictures it is given. Nothing may call `encode` except export.py (test_writers checks it): the

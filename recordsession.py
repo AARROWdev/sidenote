@@ -1,7 +1,7 @@
-"""One screen recording as the program runs it: the recorder (recorder.py), its bar, and the guard that keeps Sidenote's own windows out of the
+"""One screen recording as the program runs it: the recorder (recorder.py), its bar, and the guard that keeps Snapjot's own windows out of the
 picture.
 
-Every window Sidenote has open (the Library, an editor, a dialog, the tray menu, a message box) is asked to stay out of screen captures
+Every window Snapjot has open (the Library, an editor, a dialog, the tray menu, a message box) is asked to stay out of screen captures
 (capture.hide_from_capture) for as long as the recording runs: the ones open at the start at once, any window shown later the moment it is shown
 (an event filter on the application) and, as a second line, every 400 ms. When the recording ends each one is given back (capture.show_in_capture).
 The bar is out of the picture before the first picture is taken, and if Windows will not do that for it a note on the bar says so.
@@ -128,7 +128,7 @@ class RecordSession(QObject):
             if self.bar.draw.isChecked():
                 self.bar.draw.setChecked(False)
 
-    # ---- keeping Sidenote's own windows out of the picture ----
+    # ---- keeping Snapjot's own windows out of the picture ----
     def _shield(self, w: QWidget, track: bool = True) -> bool:
         try:
             handle = int(w.winId())
@@ -145,7 +145,7 @@ class RecordSession(QObject):
         """A window that Windows would not keep out of the picture (an old Windows, or a window of a kind it cannot): said once, on the bar."""
         self.unhidden += 1
         if self.unhidden == 1 and self.bar_hidden and "may show in the recording" not in self.bar.note:
-            self.bar.note += " (a window of Sidenote's could not be kept out of the picture and may show in the recording)"
+            self.bar.note += " (a window of Snapjot's could not be kept out of the picture and may show in the recording)"
 
     def shield_all(self):
         if self.bar_hidden and int(self.bar.winId()) != self._bar_handle:  # (the bar's native window was made again: the new one is kept out too)

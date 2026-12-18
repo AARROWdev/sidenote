@@ -48,7 +48,7 @@ def test_an_export_refuses_a_picture_older_than_what_the_library_holds(qapp, tmp
     import store
     from conftest import noise_image
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=12))
     d.id = "5ca1ab1e0001"  # (a unique id: the written levels are a module-level record)
     original = d.base.copy()
@@ -79,7 +79,7 @@ def test_a_live_drag_is_dropped_before_the_find_details_dialog_opens(qapp, tmp_p
     import store
     from conftest import noise_image
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     ed = Editor(Document(noise_image(400, 300, seed=6)), settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))
     ed.show()
     seen = {}
@@ -108,7 +108,7 @@ def test_every_export_path_refuses_a_picture_older_than_the_saved_redaction(qapp
     import store
     from conftest import noise_image
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(100, 80, seed=13))
     d.id = "5ca1ab1e0002"
     original = d.base.copy()

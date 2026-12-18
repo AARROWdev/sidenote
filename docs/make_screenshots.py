@@ -1,11 +1,11 @@
-"""Draws the README pictures (real fonts, nothing is shown on screen) from a placeholder screenshot, with Sidenote's own marks on it.
+"""Draws the README pictures (real fonts, nothing is shown on screen) from a placeholder screenshot, with Snapjot's own marks on it.
 usage: python docs/make_screenshots.py     (writes docs/editor.png and docs/exported.png)"""
 import os
 import sys
 import tempfile
 
-os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-shots-")  # (a scratch library: never the person's)
-os.environ.setdefault("SIDENOTE_TEST", "1")
+os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-shots-")  # (a scratch library: never the person's)
+os.environ.setdefault("SNAPJOT_TEST", "1")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))
@@ -39,9 +39,9 @@ def placeholder_screenshot() -> QImage:
 
 
 def annotated() -> Document:
-    """Sidenote's own marks, on the placeholder, describing Sidenote (no other program's name or content)."""
+    """Snapjot's own marks, on the placeholder, describing Snapjot (no other program's name or content)."""
     d = Document(placeholder_screenshot())
-    d.title = "Sidenote"
+    d.title = "Snapjot"
     d.redact(QRect(296, 470, 390, 30), "block")  # the solid black box over the second bar
     d.add(Item("highlight", x=296, y=426, x2=840, y2=458, color="#ffe066"))
     d.add(Item("pin", x=330, y=180, text="Numbered pins point at anything", color="#ffb020"))

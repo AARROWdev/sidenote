@@ -15,7 +15,7 @@ from editor import MAIN_TOOLS, TOOL_KEYS, Editor
 
 @pytest.fixture
 def ed(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     e = Editor(Document(noise_image(300, 200, seed=2)), settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))
     e.show()
     yield e
@@ -149,7 +149,7 @@ def test_a_new_look_redraws_the_tool_icons_of_the_open_editors(tmp_path, monkeyp
     import app as appmod
     import hotkeys
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     ctl = appmod.Controller(grab=lambda: None, windows=lambda own=(): [], use_tray=False, register_keys=False)
@@ -182,7 +182,7 @@ def test_the_strip_offers_the_newest_captures_and_a_click_opens_one_in_the_same_
     import app as appmod
     import hotkeys
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     ctl = appmod.Controller(grab=lambda: None, windows=lambda own=(): [], use_tray=False, register_keys=False)

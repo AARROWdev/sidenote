@@ -38,7 +38,7 @@ class Job(QObject):
             if self._thread is not None:
                 return
             self._last = self._clock()
-            self._thread = threading.Thread(target=self._run, daemon=True, name="sidenote-scan")
+            self._thread = threading.Thread(target=self._run, daemon=True, name="snapjot-scan")
             self._thread.start()
 
     @property

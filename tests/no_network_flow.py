@@ -12,12 +12,12 @@ for name in BLOCKED:
     sys.modules[name] = None  # importing it now raises ImportError
 
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
-os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-nonet-")
+os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-nonet-")
 import atexit
 import shutil
 
-atexit.register(shutil.rmtree, os.environ["SIDENOTE_DATA"], True)  # (nothing is left in %TEMP%)
-os.environ["SIDENOTE_TEST"] = "1"
+atexit.register(shutil.rmtree, os.environ["SNAPJOT_DATA"], True)  # (nothing is left in %TEMP%)
+os.environ["SNAPJOT_TEST"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from PySide6.QtCore import QPointF, QRect
@@ -43,7 +43,7 @@ ed.canvas.doc.pins()[0].text = "note"
 ed.choose("redact")
 ed.canvas.press(QPointF(100, 100)); ed.canvas.release(QPointF(200, 180))
 ed.copy()
-out = tempfile.mkdtemp(prefix="sidenote-nonet-out-")
+out = tempfile.mkdtemp(prefix="snapjot-nonet-out-")
 atexit.register(shutil.rmtree, out, True)
 export.save_png(ed.canvas.doc, os.path.join(out, "a.png"))
 export.export_markdown(ed.canvas.doc, os.path.join(out, "md"))

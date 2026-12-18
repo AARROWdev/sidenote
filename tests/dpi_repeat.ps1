@@ -2,7 +2,7 @@
 # to find out whether a check that failed once is a real fault or a one-off (sandbox_selftest.py repeat <scale> <count>).
 #
 # The scale is set the way dpi_check.ps1 sets it (QT_SCREEN_SCALE_FACTORS). One warm-up run at scale 1 comes first and is not counted: the
-# failure being looked into happened on the second run after the Sandbox started. Every run is a fresh Sidenote process; a run's own
+# failure being looked into happened on the second run after the Sandbox started. Every run is a fresh Snapjot process; a run's own
 # result file stays in the evidence folder.
 param([string]$Scale = '1.25', [int]$Count = 20)
 $ErrorActionPreference = 'Continue'
@@ -15,7 +15,7 @@ function One($scaleToUse, $name) {
     $f = "C:\evidence\$name.json"
     Remove-Item $f -ErrorAction SilentlyContinue
     $t0 = Get-Date
-    $p = Start-Process 'C:\app\Sidenote.exe' -ArgumentList '--selftest', $f -Wait -PassThru
+    $p = Start-Process 'C:\app\Snapjot.exe' -ArgumentList '--selftest', $f -Wait -PassThru
     $secs = [int]((Get-Date) - $t0).TotalSeconds
     if (-not (Test-Path $f)) { return @{ ok = $false; detail = @{ exit = $p.ExitCode; secs = $secs; note = 'the self test wrote nothing' } } }
     $j = Get-Content $f -Raw | ConvertFrom-Json

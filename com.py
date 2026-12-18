@@ -1,4 +1,4 @@
-"""The one place Sidenote talks to Windows' COM objects by hand (no Python binding package, so no asyncio, socket or ssl module):
+"""The one place Snapjot talks to Windows' COM objects by hand (no Python binding package, so no asyncio, socket or ssl module):
 text recognition (ocr.py), UI Automation (uia.py), video and audio (mf.py, wasapi.py).
 
 A COM object is a pointer whose first field points to a table of methods. `Obj` wraps one such pointer and

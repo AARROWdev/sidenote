@@ -1,7 +1,7 @@
-"""Capture what a program prints, as far as a per-user install can: a folder that Sidenote watches for PDF files.
+"""Capture what a program prints, as far as a per-user install can: a folder that Snapjot watches for PDF files.
 
 A virtual printer needs a printer driver and a port, and Windows lets only an administrator add those. What any user can do is print to the
-"Microsoft Print to PDF" printer that comes with Windows 10 and 11 and save the PDF into this folder. Each PDF that APPEARS here while Sidenote
+"Microsoft Print to PDF" printer that comes with Windows 10 and 11 and save the PDF into this folder. Each PDF that APPEARS here while Snapjot
 is running (the ones already there when the watching starts are left alone) is drawn page by page (pdfrender.py) into one capture per page,
 tagged "printed". The PDF itself is never changed, moved or deleted: it is the person's file.
 
@@ -33,7 +33,7 @@ MAX_WALKED = 20000  # entries of any kind read in one go (about 25 ms: the poll 
 TAG = "printed"
 APP = "Printed"
 FOLDER_NAME = "printed"
-TOO_LONG = "Windows did not finish drawing this PDF in time, so Sidenote left it alone."
+TOO_LONG = "Windows did not finish drawing this PDF in time, so Snapjot left it alone."
 
 
 def from_the_internet(path: str) -> bool:
@@ -46,7 +46,7 @@ def default_folder() -> str:
 
 
 def folder_for(settings: dict) -> str:
-    """The watched folder: the one chosen in Settings if it is a plain local path, else %LOCALAPPDATA%\\Sidenote\\printed."""
+    """The watched folder: the one chosen in Settings if it is a plain local path, else %LOCALAPPDATA%\\Snapjot\\printed."""
     chosen = str(settings.get("printed_folder", "") or "").strip()
     if chosen and os.path.isabs(chosen) and not store.is_network(chosen) and not store.has_link(chosen):  # (a link or junction to a share is a share)
         return os.path.normpath(chosen)
@@ -85,7 +85,7 @@ class PrintWatcher(QObject):
             os.makedirs(folder, exist_ok=True)
             known = self._scan(folder)
         except OSError as e:
-            self.said.emit(f"Sidenote cannot watch {folder}: {e.strerror or e}")
+            self.said.emit(f"Snapjot cannot watch {folder}: {e.strerror or e}")
             return False
         self._handled.clear()
         self._pending.clear()
@@ -95,7 +95,7 @@ class PrintWatcher(QObject):
         self._unfinished = None
         self._since = time.time_ns() if self._cut else 0
         if self._cut:
-            self.said.emit("The folder for printed PDFs is too big to look through (more than %d files or %d PDFs): only the part Sidenote can see is watched, and only PDFs saved from now on are taken up." % (MAX_WALKED, MAX_LOOKED_AT))
+            self.said.emit("The folder for printed PDFs is too big to look through (more than %d files or %d PDFs): only the part Snapjot can see is watched, and only PDFs saved from now on are taken up." % (MAX_WALKED, MAX_LOOKED_AT))
         self.watching = True
         self.timer.start()
         return True
@@ -186,7 +186,7 @@ class PrintWatcher(QObject):
         self._pending.pop(path, None)
         if size > MAX_BYTES:
             self._remember(key)
-            self.said.emit(f"{name} is bigger than {MAX_BYTES // (1024 * 1024)} MB, so Sidenote left it alone.")
+            self.said.emit(f"{name} is bigger than {MAX_BYTES // (1024 * 1024)} MB, so Snapjot left it alone.")
             return
         try:
             with open(path, "rb") as f:
@@ -195,11 +195,11 @@ class PrintWatcher(QObject):
             return  # (looked at again next time)
         if b"%PDF-" not in head:
             self._remember(key)
-            self.said.emit(f"{name} is not a PDF file, so Sidenote left it alone.")
+            self.said.emit(f"{name} is not a PDF file, so Snapjot left it alone.")
             return
         if from_the_internet(path):  # (Windows marks a downloaded file; such a PDF is not drawn: it is not one the person printed)
             self._remember(key)
-            self.said.emit(f"{name} came from the internet (Windows marks it), so Sidenote left it alone.")
+            self.said.emit(f"{name} came from the internet (Windows marks it), so Snapjot left it alone.")
             return
         self._current = key
         job = scanjob.Job(lambda cancel, beat: self._render(path, MAX_PAGES, beat, cancel), self._stuck_s, self._clock)

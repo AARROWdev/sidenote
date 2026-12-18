@@ -192,7 +192,7 @@ class _Session:
 
     def chain(self, hwnd: int, x: int, y: int) -> list:
         """The places of the window and, level by level, of the smallest part that holds the point (x, y). It starts at the window and
-        walks down instead of asking Windows what is at the point: Sidenote's own picker is the window on top at that point."""
+        walks down instead of asking Windows what is at the point: Snapjot's own picker is the window on top at that point."""
         out: list = []
         el = c_void_p()
         self.auto.call_ok(6, [c_void_p, POINTER(c_void_p)], c_void_p(hwnd), byref(el), what="ElementFromHandle")

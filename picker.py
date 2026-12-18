@@ -23,7 +23,7 @@ _CROSS = None
 
 def contrast_cross_cursor():
     """The region picker's plus: white with a thin dark outline, so it shows on a black page and on a white one (Windows'
-    own crosshair is black and vanished on dark pages). Same 32 px across as the system cross, hot spot at its centre."""
+    own crosshair is black and vanished on dark pages). Same 32 px across as the system cross, hot spot at its center."""
     global _CROSS
     if _CROSS is None:
         from PySide6.QtGui import QPixmap

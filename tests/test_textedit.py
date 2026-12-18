@@ -160,7 +160,7 @@ def test_the_change_words_tool_reads_the_picture_offers_the_line_and_applies_the
     from conftest import noise_image
     from PySide6.QtWidgets import QMessageBox
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "information"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "warning"))
     img, rect = card()
@@ -199,7 +199,7 @@ def test_without_a_recognition_language_the_tool_says_what_to_install(tmp_path, 
     from conftest import noise_image
     from PySide6.QtWidgets import QMessageBox
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     said = []
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: said.append(a[2]), "information"))
     monkeypatch.setattr(ocr, "available", lambda: False)
@@ -216,7 +216,7 @@ def test_when_the_words_cannot_be_changed_the_status_says_so_and_not_that_they_c
     from conftest import noise_image
     from PySide6.QtWidgets import QMessageBox
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "information"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "warning"))
     img, rect = card()
@@ -253,7 +253,7 @@ def test_words_on_or_next_to_a_redaction_are_not_changed_and_the_redaction_is_le
     assert not d.touches_redaction(rect)
     assert d.replace_words(rect, "Hi") != ""
     # the tool says so too, without opening its window
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "information"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "warning"))
     monkeypatch.setattr(ocr, "available", lambda: True)
@@ -369,7 +369,7 @@ def test_the_guard_still_holds_after_the_picture_is_expanded_flipped_cropped_or_
 def test_the_guard_holds_in_a_capture_that_is_opened_again(tmp_path, monkeypatch):
     import store
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d, rect = _redacted_card()
     box = QRect(rect.left() + 20, rect.top() - 2, 60, rect.height() + 4)
     black = _black_left(d, box)

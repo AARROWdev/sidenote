@@ -22,7 +22,7 @@ HOT = (3, 2)
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
 
 
 def _close(ed):
@@ -347,7 +347,7 @@ def test_a_pointer_survives_the_library_with_its_picture_and_its_point():
 def test_a_pointer_survives_a_project_file(tmp_path):
     d = doc_with_pointer()
     d.add(Item("pin", x=10, y=10, text="note"))
-    path = archive.save_project(d, str(tmp_path / "p.sidenote"))
+    path = archive.save_project(d, str(tmp_path / "p.snapjot"))
     back, err = archive.load_project(path)
     assert err == "" and back is not None
     assert [i.kind for i in back.items] == ["cursor", "pin"]
@@ -377,7 +377,7 @@ def test_a_mark_that_is_not_a_pointer_is_written_exactly_as_it_always_was():
     assert items[2]["png"] and items[2]["hot_x"] == 3 and items[2]["hot_y"] == 2
 
 
-def test_an_older_sidenote_that_does_not_know_the_pointer_drops_it_and_keeps_the_rest(monkeypatch):
+def test_an_older_snapjot_that_does_not_know_the_pointer_drops_it_and_keeps_the_rest(monkeypatch):
     d = Document(noise_image(60, 40))
     d.add(Item("pin", x=5, y=5, text="x"))
     d.add(pointer())

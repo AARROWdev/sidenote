@@ -229,7 +229,7 @@ def test_the_editor_offers_both_in_the_image_menu(tmp_path, monkeypatch):
     import app as appmod
     from PySide6.QtWidgets import QMessageBox
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "information"))
     ctl = appmod.Controller(grab=lambda: (noise_image(100, 80), QRect(0, 0, 100, 80)), use_tray=False, register_keys=False)
     ctl.finish(ring_on_white())

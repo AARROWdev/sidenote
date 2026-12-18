@@ -1,4 +1,4 @@
-"""The Sidenote Editor window: one window that is either the grid of all captures (the Library page) or one capture being edited.
+"""The Snapjot Editor window: one window that is either the grid of all captures (the Library page) or one capture being edited.
 
 Every capture that is opened becomes a page of this window (editor.Editor, as it always was); only one page is shown at a time. The "Library"
 button at the top left of an editor page goes back to the grid, and a capture chosen in the grid (or in the strip along the bottom) comes up in
@@ -13,7 +13,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QMainWindow, QPushButton, QStackedWidget, QWidget
 import safetext
 
-TITLE = "Sidenote Editor"
+TITLE = "Snapjot Editor"
 LIBRARY_BUTTON = "Library"
 
 

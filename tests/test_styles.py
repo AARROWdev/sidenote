@@ -140,7 +140,7 @@ def test_theme_import_survives_deep_nesting_huge_numbers_and_odd_names():
 
     import styles
 
-    for text in ("[" * 150000, '{"format": "sidenote-theme", "name": "x", "colors": ["#ffffff"] , "styles": {"box": [{"name": "a", "props": {"width": ' + "9" * 400 + "}}]}}",
+    for text in ("[" * 150000, '{"format": "snapjot-theme", "name": "x", "colors": ["#ffffff"] , "styles": {"box": [{"name": "a", "props": {"width": ' + "9" * 400 + "}}]}}",
                  "{" * 5000, "9" * 400, "null", "[]", ""):
         t, why = styles.import_theme(text)
         assert t is None and why
@@ -179,7 +179,7 @@ def test_the_starter_names_say_what_they_draw():
 
 
 def _legacy_file(tmp_path):
-    """The caller's file as an earlier Sidenote wrote it: styles with no ids, favorites with no ids, starred by name."""
+    """The caller's file as an earlier Snapjot wrote it: styles with no ids, favorites with no ids, starred by name."""
     import json
 
     raw = {"styles": {"box": [{"name": "A", "tool": "box", "props": {"color": "#111111", "width": 2}},

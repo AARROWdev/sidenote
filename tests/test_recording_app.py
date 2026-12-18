@@ -1,6 +1,6 @@
 from conftest import as_static
 import safetext
-"""Screen recording inside the program: the hotkey and buttons, the options window, the recording with its bar, Sidenote's own windows kept out of
+"""Screen recording inside the program: the hotkey and buttons, the options window, the recording with its bar, Snapjot's own windows kept out of
 the picture, quitting while recording, and the recordings window (play, trim or cut, keep a picture, GIF, rename, delete). The screen, the
 sound inputs, the player and the file chooser are made up; the real encoder writes real files into the test's own folder."""
 import os
@@ -27,7 +27,7 @@ from test_steps import settle
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -155,7 +155,7 @@ def test_a_recording_runs_with_its_bar_ends_with_the_same_key_and_opens_the_reco
     assert ctl.recordings_dialog is None
 
 
-def test_sidenotes_own_windows_are_kept_out_of_the_recording_and_given_back_after(tmp_path):
+def test_snapjots_own_windows_are_kept_out_of_the_recording_and_given_back_after(tmp_path):
     ctl, shield = make_ctl(tmp_path)
     before = QWidget()
     before.show()  # open when the recording starts

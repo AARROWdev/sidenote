@@ -1,4 +1,4 @@
-"""Where Sidenote keeps things on this computer: captures and settings, in one folder under the user's own profile.
+"""Where Snapjot keeps things on this computer: captures and settings, in one folder under the user's own profile.
 
 Nothing is stored anywhere else and nothing is sent anywhere. A capture is a folder named by its id with the picture
 (`base.png`, already redacted if it was redacted), the marks (`doc.json`) and a small preview (`thumb.png`). Files are written
@@ -14,7 +14,7 @@ import re
 import shutil
 import sys
 import time
-from typing import Dict, List, Optional
+from typing import Callable, Dict, List, Optional
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage, QImageReader, QPainter
@@ -78,7 +78,7 @@ def read_picture(path: str):
     from PySide6.QtGui import QImageReader
 
     if is_network(path):
-        return None, "Sidenote does not open files on other computers. Copy the picture to this computer first."
+        return None, "Snapjot does not open files on other computers. Copy the picture to this computer first."
     if not os.path.isfile(path):
         return None, "That file could not be found."
     with open(path, "rb") as _f:
@@ -88,11 +88,11 @@ def read_picture(path: str):
     r = QImageReader(path)
     fmt = bytes(r.format() or b"").decode("ascii", "replace").lower()  # the format the file really has (not its name)
     if fmt not in RASTER_FORMATS:
-        return None, "That file is not a picture Sidenote can open (only PNG, JPEG, BMP, GIF, TIFF and WebP pictures are read)."
+        return None, "That file is not a picture Snapjot can open (only PNG, JPEG, BMP, GIF, TIFF and WebP pictures are read)."
     r.setAutoTransform(True)
     size = r.size()
     if size.isValid() and size.width() * size.height() > MAX_PIXELS:
-        return None, "That picture is too big for Sidenote."
+        return None, "That picture is too big for Snapjot."
     if size.isValid():  # (the size was checked above: the same limit as the library's own)
         with lifted_allocation_limit():
             img = r.read()
@@ -101,14 +101,14 @@ def read_picture(path: str):
     if img.isNull():
         why = r.errorString() or "unknown format"
         if "allocation" in why.lower() or "memory" in why.lower():
-            return None, "That picture is too big for Sidenote."
-        return None, "That file is not a picture Sidenote can open (" + why + ")."
+            return None, "That picture is too big for Snapjot."
+        return None, "That file is not a picture Snapjot can open (" + why + ")."
     if img.width() * img.height() > MAX_PIXELS:
-        return None, "That picture is too big for Sidenote."
+        return None, "That picture is too big for Snapjot."
     note = "Only the first picture of the animation was opened." if r.imageCount() > 1 else ""
     plain = plain_picture(img)
     if plain.isNull():
-        return None, "That picture is too big for Sidenote."
+        return None, "That picture is too big for Snapjot."
     return plain, note
 MAX_PATH_TEXT = 400
 MAX_CUSTOM_COLORS = 8
@@ -166,7 +166,7 @@ DEFAULT_SETTINGS = {
     "record_camera_size": "medium",
     "theme": 1,  # the look: one of skin.py's twenty dusk presets (1 to 20)
     "watch_printed": False,  # watch the printed folder for PDFs saved from "Microsoft Print to PDF" and make a capture of each page (printwatch.py)
-    "printed_folder": "",  # the folder it watches ("" for %LOCALAPPDATA%\Sidenote\printed)
+    "printed_folder": "",  # the folder it watches ("" for %LOCALAPPDATA%\Snapjot\printed)
     "spellcheck": True,  # red underlines under misspelled words in text marks, callouts and pin notes (Windows' own dictionary; nothing leaves the computer)
     "presets": [],  # capture presets (see presets.py), up to presets.MAX_PRESETS (60)
 }
@@ -219,10 +219,10 @@ FALLBACK_HOTKEYS.update({"scheduled": "Alt+Shift+F9", "interval": "Alt+Shift+F8"
 
 
 def in_test_mode() -> bool:
-    """True under pytest, and when SIDENOTE_TEST is set (the probes and self tests set it). In that mode Sidenote never uses a real
-    printer, launches another program, or writes a picture outside the temporary folders. (SIDENOTE_DATA alone only says where the
+    """True under pytest, and when SNAPJOT_TEST is set (the probes and self tests set it). In that mode Snapjot never uses a real
+    printer, launches another program, or writes a picture outside the temporary folders. (SNAPJOT_DATA alone only says where the
     data lives: a person may set it for a portable copy, and nothing about the program changes.)"""
-    return bool("pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("SIDENOTE_TEST"))
+    return bool("pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST") or os.environ.get("SNAPJOT_TEST"))
 
 
 def in_safe_roots(path: str) -> bool:
@@ -233,7 +233,7 @@ def in_safe_roots(path: str) -> bool:
         return False
     out = os.path.abspath(path)
     roots = [os.path.abspath(tempfile.gettempdir())]
-    for env in ("SIDENOTE_DATA", "SIDENOTE_HOME"):
+    for env in DATA_ENVS:
         if os.environ.get(env):
             roots.append(os.path.abspath(os.environ[env]))
     return any(os.path.splitdrive(out)[0].lower() == os.path.splitdrive(r)[0].lower() and os.path.commonpath([out, r]) == r for r in roots)
@@ -245,19 +245,226 @@ def refuse_unsafe_write(path: str):
         raise OSError("Writing outside the temporary folder is refused in test mode: " + path)
 
 
+DATA_ENVS = ("SNAPJOT_DATA", "SIDENOTE_DATA", "SIDENOTE_HOME")  # what overrides the data folder, the first set one wins (the last two: the names from before the rename)
+OLD_FOLDER_NAME = "Sidenote"  # the data folder's name before the program was renamed (0.1): moved to the new name at the first start (move_old_folder)
+
+
+def _real_home() -> str:
+    """%LOCALAPPDATA%\\Snapjot. Under pytest it is refused outright (as in home()), so no test can reach, or move, the person's own folders."""
+    real = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Snapjot")
+    if "pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST"):
+        raise RuntimeError("a test reached the real Snapjot folder (" + real + "): set SNAPJOT_DATA to a temporary folder")
+    return real
+
+
 def home() -> str:
-    """The folder Sidenote lives in. SIDENOTE_DATA (or the older name SIDENOTE_HOME) overrides it: that is how tests, probes and
+    """The folder Snapjot lives in. SNAPJOT_DATA (or a name from before the rename, SIDENOTE_DATA or SIDENOTE_HOME) overrides it: that is how tests, probes and
     self tests stay out of the real one. Under pytest the real folder is refused outright, so a test that forgot to set the
     override fails instead of writing into the person's captures."""
-    env = os.environ.get("SIDENOTE_DATA") or os.environ.get("SIDENOTE_HOME")
+    env = next((os.environ[e] for e in DATA_ENVS if os.environ.get(e)), "")
     if env:
         if is_network(env):  # the captures and the settings are kept on this computer only
-            raise RuntimeError("SIDENOTE_DATA points at another computer; Sidenote keeps its data on this computer.")
+            raise RuntimeError("SNAPJOT_DATA points at another computer; Snapjot keeps its data on this computer.")
         return env
-    real = os.path.join(os.environ.get("LOCALAPPDATA") or os.path.expanduser("~"), "Sidenote")
-    if "pytest" in sys.modules or os.environ.get("PYTEST_CURRENT_TEST"):
-        raise RuntimeError("a test reached the real Sidenote folder (" + real + "): set SIDENOTE_DATA to a temporary folder")
-    return real
+    return _real_home()
+
+
+def _old_program_running() -> bool:
+    """Whether the program from before the rename is running (it holds "SidenoteAppMutex"): its folder is then in use and is not moved."""
+    if sys.platform != "win32":
+        return False
+    import ctypes
+
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenMutexW.restype = ctypes.c_void_p
+    k.OpenMutexW.argtypes = [ctypes.c_ulong, ctypes.c_int, ctypes.c_wchar_p]
+    k.CloseHandle.argtypes = [ctypes.c_void_p]
+    for name in ("SidenoteAppMutex", "Global\\SidenoteAppMutex"):
+        h = k.OpenMutexW(0x00100000, False, name)  # (SYNCHRONIZE: only to see that it is there)
+        if h:
+            k.CloseHandle(h)
+            return True
+    return False
+
+
+def old_program_running() -> bool:
+    return _old_program_running()
+
+
+def _moved_path(value: str, old: str, new: str) -> str:
+    """A path inside the old folder, now inside the new one; any other value as it was."""
+    if not isinstance(value, str) or not value or not os.path.isabs(value):
+        return value
+    a, b = os.path.normcase(os.path.normpath(value)), os.path.normcase(os.path.normpath(old))
+    if a == b:
+        return new
+    if a.startswith(b.rstrip("\\/") + os.sep):
+        return os.path.join(new, os.path.normpath(value)[len(os.path.normpath(old).rstrip("\\/")) + 1:])
+    return value
+
+
+def _repoint(path: str, old: str, new: str):
+    """In one JSON file of the moved folder (the settings, the library's place), every path that pointed into the old folder now points into the new one."""
+    if not os.path.isfile(path):
+        return
+
+    def walk(v):
+        if isinstance(v, dict):
+            return {k: walk(x) for k, x in v.items()}
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        return _moved_path(v, old, new)
+
+    try:
+        raw = _read_json(path)
+    except (OSError, ValueError):
+        return  # (a file that cannot be read is left as it is: the program deals with it as before)
+    fixed = walk(raw)
+    if fixed != raw:
+        try:
+            _atomic_write(path, json.dumps(fixed, indent=1).encode("utf-8"))
+        except OSError:
+            pass  # (a full disk: the next start tries again, see move_old_folder)
+
+
+MOVE_MUTEX = "SnapjotMoveOldFolder"  # (two starts at once on the first start after the rename: one moves the folder, the other waits for it)
+MOVE_WAIT_MS = 60_000
+
+
+def _is_link(path: str) -> bool:
+    """Whether this one path (not a folder above it) is a symbolic link or a junction."""
+    return os.path.islink(path) or (hasattr(os.path, "isjunction") and os.path.isjunction(path))
+
+
+class _MoveLock:
+    """A named Windows mutex around the move: a start that finds another start moving waits for it (an abandoned one, a start that was ended, is taken)."""
+
+    def __init__(self, name: str = MOVE_MUTEX, wait_ms: int = MOVE_WAIT_MS):
+        self.name, self.wait_ms, self.handle, self.k = name, wait_ms, None, None
+
+    def __enter__(self):
+        if sys.platform != "win32":
+            return self
+        import ctypes
+
+        self.k = ctypes.WinDLL("kernel32", use_last_error=True)
+        self.k.CreateMutexW.restype = ctypes.c_void_p
+        self.k.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+        self.k.WaitForSingleObject.restype = ctypes.c_ulong
+        self.k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_ulong]
+        self.k.ReleaseMutex.argtypes = [ctypes.c_void_p]
+        self.k.CloseHandle.argtypes = [ctypes.c_void_p]
+        h = self.k.CreateMutexW(None, False, self.name)
+        if h:
+            got = self.k.WaitForSingleObject(h, self.wait_ms)
+            if got in (0, 0x80):  # (WAIT_OBJECT_0, WAIT_ABANDONED: ours now)
+                self.handle = h
+            else:
+                self.k.CloseHandle(h)  # (it waited long enough: the checks below still hold, the rename is one step)
+        return self
+
+    def __exit__(self, *exc):
+        if self.handle:
+            self.k.ReleaseMutex(self.handle)
+            self.k.CloseHandle(self.handle)
+            self.handle = None
+        return False
+
+
+def _finish_move(old: str, new: str):
+    """After the rename (or at a later start, if this was cut short): paths in the settings that still point into the old folder point into the new
+    one, and the old program's lock and log take the new names. Every step can be done again; none of them can stop a start."""
+    for name in ("settings.json", "library_location.json"):
+        try:
+            _repoint(os.path.join(new, name), old, new)
+        except Exception:
+            pass
+    try:
+        if os.path.isfile(os.path.join(new, "sidenote.lock")):  # (the old program's lock: it is not running)
+            os.remove(os.path.join(new, "sidenote.lock"))
+    except OSError:
+        pass
+    try:
+        if os.path.isfile(os.path.join(new, "sidenote.log")) and not os.path.lexists(os.path.join(new, "snapjot.log")):
+            os.replace(os.path.join(new, "sidenote.log"), os.path.join(new, "snapjot.log"))
+    except OSError:
+        pass
+
+
+def _default_folders(old: Optional[str], new: Optional[str]):
+    if old is not None and new is not None:
+        return old, new
+    if any(os.environ.get(e) for e in DATA_ENVS):
+        return None, None
+    new = _real_home()
+    return os.path.join(os.path.dirname(new), OLD_FOLDER_NAME), new
+
+
+def move_old_folder(old: Optional[str] = None, new: Optional[str] = None, old_running: Optional[Callable[[], bool]] = None) -> str:
+    """At the first start after the rename, the data folder from before it (%LOCALAPPDATA%\\Sidenote: the captures, settings and presets) becomes
+    %LOCALAPPDATA%\\Snapjot, in one rename on the same drive, so nothing is copied and nothing can be half moved. Paths in the settings that pointed into the old
+    folder are pointed into the new one (again at a later start while the old folder is gone: a start cut short after the rename is finished by the next;
+    never while it is there, as a path into it is then one the person chose). Two starts at once take turns (a named
+    mutex), so the second finds the folder moved. Nothing moves when a data folder is set with SNAPJOT_DATA (or an older name), when the new folder is there
+    already, when the old one is itself a link or a junction, or when there is no old one; old_folder_notice then says so if captures are left behind.
+    "" when there was nothing to do or it was moved; otherwise the sentence to show (and the old folder is left as it was, for the next start to try again)."""
+    old, new = _default_folders(old, new)
+    if old is None:
+        return ""
+    old_running = old_running or old_program_running
+    with _MoveLock():
+        if not os.path.lexists(new) and os.path.isdir(old) and not _is_link(old):
+            if old_running():
+                return ("Snapjot is the new name of Sidenote. Sidenote is still running, so its captures cannot be moved to Snapjot yet. Quit Sidenote "
+                        "(right-click its icon near the clock, Quit), then start Snapjot again.")
+            try:
+                os.rename(old, new)
+            except OSError as e:
+                if not (os.path.isdir(new) and not os.path.lexists(old)):  # (another start moved it a moment ago: that is the same as moved)
+                    return ("Snapjot is the new name of Sidenote, and it could not move your captures from " + old + " to " + new + " (" + (e.strerror or str(e)) + "). "
+                            "Nothing was changed. Close any window or program using that folder, then start Snapjot again.")
+        if os.path.isdir(new) and not _is_link(new) and not os.path.lexists(old):  # (only after a move: while the old folder is there, a path into it
+            try:                                                                    # is one the person chose, e.g. its library picked as told)
+                _finish_move(old, new)
+            except Exception:
+                pass
+    return ""
+
+
+def _captures_in(base: str) -> str:
+    """The captures folder of a data folder (its chosen library place, else "captures" in it): what captures_dir gives for that folder."""
+    found = os.path.join(base, "captures")
+    try:
+        raw = _read_json(os.path.join(base, "library_location.json"))
+        chosen = raw.get("captures") if isinstance(raw, dict) else None
+        if isinstance(chosen, str) and os.path.isabs(chosen) and not is_network(chosen) and not has_link(chosen):  # (a link is not followed)
+            found = chosen
+    except Exception:
+        pass
+    return found
+
+
+def _same_path(a: str, b: str) -> bool:
+    return os.path.normcase(os.path.abspath(a)) == os.path.normcase(os.path.abspath(b))
+
+
+def old_folder_notice(old: Optional[str] = None, new: Optional[str] = None) -> str:
+    """When the old data folder is still there with captures in it (it was not moved: a Snapjot folder was there already, or it is a link), the sentence
+    that names it and says how to bring them in; "" otherwise. Shown at each start until they are brought in (or the folder is gone)."""
+    old, new = _default_folders(old, new)
+    if old is None or not os.path.isdir(old):
+        return ""
+    where = _captures_in(old)
+    try:
+        left = os.path.isdir(where) and any(os.scandir(where))
+    except OSError:
+        left = False
+    if not left or _same_path(where, _captures_in(new)):  # (both folders keep their captures in one library: nothing to bring in)
+        return ""
+    why = ("it is a link to another folder" if _is_link(old) else "a Snapjot folder was there already (" + new + ")")
+    return ("Snapjot is the new name of Sidenote. Your Sidenote captures were not moved, because " + why + ". They are still in " + where + ". "
+            "To bring them in: quit Snapjot (right-click its icon near the clock, Quit), move the folders inside " + where + " into " + _captures_in(new) + ", "
+            "then start Snapjot again.")
 
 
 def default_folder(settings: Dict) -> str:
@@ -268,7 +475,8 @@ def default_folder(settings: Dict) -> str:
     return os.path.join(os.path.expanduser("~"), "Pictures")
 
 
-LIBRARY_FOLDER_NAME = "Sidenote library"
+LIBRARY_FOLDER_NAME = "Snapjot library"
+OLD_LIBRARY_FOLDER_NAME = "Sidenote library"  # (a library folder made before the rename: choosing it again uses it as it is)
 _location_cache: Dict[str, str] = {}  # the data folder -> where its captures are kept
 
 
@@ -295,7 +503,7 @@ def captures_dir() -> str:
 
 def is_network(path: str) -> bool:
     """Whether a path is on another computer or in a device namespace that reaches one: a UNC share (two leading separators), a
-    mapped drive letter, an extended or NT prefix in front of either, or a device path (GLOBALROOT, the redirector). Nothing of Sidenote's
+    mapped drive letter, an extended or NT prefix in front of either, or a device path (GLOBALROOT, the redirector). Nothing of Snapjot's
     own files, and no file it is asked to open, goes over a network. The path is never resolved with realpath (that opens a share)."""
     if not path:
         return False
@@ -367,7 +575,7 @@ _protected_homes: set = set()  # (the folders made private in this run: the chec
 
 
 def protect_home() -> bool:
-    """Makes the data folder private to this account (its captures, recordings, settings and library location). Called when Sidenote
+    """Makes the data folder private to this account (its captures, recordings, settings and library location). Called when Snapjot
     starts. Returns whether Windows confirmed it; a folder that does not exist yet is made when it is first written."""
     folder = home()
     if folder in _protected_homes or not os.path.isdir(folder):
@@ -499,7 +707,7 @@ def _other_principals(folder: str, sid: str, icacls: str, flags: int) -> List[st
 
 def library_target(parent: str) -> str:
     """The folder the library would be in for this chosen folder (no change is made to anything)."""
-    return parent if os.path.basename(os.path.normpath(parent)) == LIBRARY_FOLDER_NAME else os.path.join(parent, LIBRARY_FOLDER_NAME)
+    return parent if os.path.basename(os.path.normpath(parent)) in (LIBRARY_FOLDER_NAME, OLD_LIBRARY_FOLDER_NAME) else os.path.join(parent, LIBRARY_FOLDER_NAME)
 
 
 def _owner_sid(path: str) -> str:
@@ -536,20 +744,20 @@ def _owner_sid(path: str) -> str:
 
 def check_library_folder(parent: str):
     """The captures folder a chosen folder would give: (path, "") or (None, why not). A folder on another computer is refused (nothing
-    of Sidenote goes over a network), and the folder must be one the program can write in."""
+    of Snapjot goes over a network), and the folder must be one the program can write in."""
     if not parent or not os.path.isabs(parent):
         return None, "Choose a folder on this computer."
     if is_network(parent):
-        return None, "Sidenote keeps its library on this computer, not on a network share."
+        return None, "Snapjot keeps its library on this computer, not on a network share."
     if has_link(parent):
-        return None, "That folder is a link (a junction or a symbolic link), so Sidenote does not use it as the library."
+        return None, "That folder is a link (a junction or a symbolic link), so Snapjot does not use it as the library."
     try:
         refuse_unsafe_write(parent)
     except OSError as e:
         return None, str(e)
     target = library_target(parent)
     if has_link(target):
-        return None, "The library folder would be a link (a junction or a symbolic link), so Sidenote does not use it."
+        return None, "The library folder would be a link (a junction or a symbolic link), so Snapjot does not use it."
     try:
         os.makedirs(target, exist_ok=True)
         probe = os.path.join(target, ".write-test")
@@ -557,12 +765,12 @@ def check_library_folder(parent: str):
             f.write("")
         os.remove(probe)
     except OSError as e:
-        return None, "Sidenote cannot write in that folder (" + str(e) + ")."
+        return None, "Snapjot cannot write in that folder (" + str(e) + ")."
     owner, mine = _owner_sid(target), _this_account_sid()
     if owner and mine and owner.upper() != mine.upper():  # a folder another account owns can be changed by that account: not used
-        return None, "That folder belongs to another account, so Sidenote does not use it as the library."
+        return None, "That folder belongs to another account, so Snapjot does not use it as the library."
     if not restrict_to_this_user(target):  # (after the checks: a library on a shared drive is this account's own folder, or it is not used)
-        return None, "Sidenote could not make that folder private to this account (Windows did not confirm the permissions), so it was not used."
+        return None, "Snapjot could not make that folder private to this account (Windows did not confirm the permissions), so it was not used."
     return target, ""
 
 

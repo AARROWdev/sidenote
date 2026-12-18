@@ -847,7 +847,7 @@ class BlankDialog(QDialog):
 
     def _check(self):
         big = self.width_box.value() * self.height_box.value() > MAX_PIXELS
-        self.note.say("That is too big for Sidenote." if big else "", big)
+        self.note.say("That is too big for Snapjot." if big else "", big)
         self.buttons.button(QDialogButtonBox.Ok).setEnabled(not big)
 
     def values(self):

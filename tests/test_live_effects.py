@@ -27,7 +27,7 @@ from test_steps import settle
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: None, "warning"))
 
 

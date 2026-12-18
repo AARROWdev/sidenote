@@ -45,7 +45,7 @@ def test_an_existing_library_folder_keeps_no_entry_of_another_account(tmp_path):
 
     if sys.platform != "win32":
         pytest.skip("Windows permissions")
-    folder = tmp_path / "Sidenote library"
+    folder = tmp_path / "Snapjot library"
     folder.mkdir()
     sys32 = store._system32("icacls.exe")
     subprocess.run([sys32, str(folder), "/grant", "*S-1-1-0:(OI)(CI)R"], capture_output=True, check=True)  # Everyone: read
@@ -113,7 +113,7 @@ def test_a_missing_chosen_library_is_not_silently_recreated(tmp_path, monkeypatc
 
     from document import Document
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     chosen = tmp_path / "chosen"
     chosen.mkdir()
     store.set_library_location(str(chosen))
@@ -147,7 +147,7 @@ def test_a_folder_owned_by_another_account_is_refused_as_a_library(tmp_path, mon
 
 def test_the_data_folder_is_given_to_this_account_only(tmp_path, monkeypatch):
     """the data folder holds the library, the recordings, the settings and the library location. It is made private to
-    this account when Sidenote starts, whatever the folder was before (it may have been shared with everyone)."""
+    this account when Snapjot starts, whatever the folder was before (it may have been shared with everyone)."""
     import os
     import subprocess
     import sys
@@ -159,7 +159,7 @@ def test_the_data_folder_is_given_to_this_account_only(tmp_path, monkeypatch):
     data = tmp_path / "data"
     data.mkdir()
     subprocess.run([store._system32("icacls.exe"), str(data), "/grant", "*S-1-1-0:(OI)(CI)R"], capture_output=True, check=True)
-    monkeypatch.setenv("SIDENOTE_DATA", str(data))
+    monkeypatch.setenv("SNAPJOT_DATA", str(data))
     store.protect_home()
     listing = subprocess.run([store._system32("icacls.exe"), str(data)], capture_output=True, text=True).stdout
-    assert "Everyone" not in listing and os.environ.get("SIDENOTE_DATA")
+    assert "Everyone" not in listing and os.environ.get("SNAPJOT_DATA")

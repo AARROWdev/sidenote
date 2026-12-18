@@ -61,7 +61,7 @@ def test_a_time_lapse_keeps_each_picture_as_a_capture_of_its_own_with_the_tag_an
     job = interval(ctl)
     assert isinstance(job, tc.IntervalJob) and job.bar.button.text() == "Stop" and ctl.protected == [int(job.bar.winId())]
     assert len(job.ids) == 1 and ctl.editors == []  # (the first at once)
-    assert job.bar.label.text() == "Time-lapse: 1 of 3 pictures" and ctl.tray.tips[-1] == "Sidenote: time-lapse, 1 picture(s)"
+    assert job.bar.label.text() == "Time-lapse: 1 of 3 pictures" and ctl.tray.tips[-1] == "Snapjot: time-lapse, 1 picture(s)"
     job.tick()
     assert len(job.ids) == 1  # (not due yet)
     ctl.clock.advance(5)

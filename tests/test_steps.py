@@ -21,7 +21,7 @@ from conftest import noise_image
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -196,7 +196,7 @@ def test_a_double_click_in_a_run_is_kept_once_as_a_double_click():
     assert len(got[0]) == 1 and store.load(got[0][0]).title == "Double-click the “Save” button"
 
 
-def test_clicks_on_sidenotes_own_windows_and_on_its_bar_are_not_steps():
+def test_clicks_on_snapjots_own_windows_and_on_its_bar_are_not_steps():
     from PySide6.QtWidgets import QWidget
 
     mine = QWidget()

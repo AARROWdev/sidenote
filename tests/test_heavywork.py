@@ -215,7 +215,7 @@ def test_simplify_over_twenty_five_million_pixels_is_refused_with_a_sentence_bef
     from editor import Editor
     from PySide6.QtWidgets import QMessageBox
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     said = []
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: said.append(a[2]), "information"))
     img = QImage(6000, 4200, QImage.Format_Grayscale8)  # 25.2 million pixels, one byte each: a cheap picture to make
@@ -431,7 +431,7 @@ def test_the_progress_window_belongs_to_the_editor_in_use_not_the_newest_one_eve
     from PySide6.QtCore import QEvent
     from PySide6.QtWidgets import QProgressDialog
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     cfg = dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path))
     a = Editor(Document(big(200, 150)), settings=cfg)
     b = Editor(Document(big(200, 150)), settings=cfg)  # the newest

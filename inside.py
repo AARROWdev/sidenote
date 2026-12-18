@@ -75,7 +75,7 @@ class InsideFinder(QObject):
     def _start_thread(self):
         self._gen += 1
         self._wake = threading.Event()
-        self._thread = threading.Thread(target=self._run, args=(self._gen, self._wake), daemon=True, name="sidenote-inside")
+        self._thread = threading.Thread(target=self._run, args=(self._gen, self._wake), daemon=True, name="snapjot-inside")
         self._thread.start()
 
     def close(self):

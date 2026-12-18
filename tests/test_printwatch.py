@@ -1,6 +1,6 @@
 from conftest import as_static
 import safetext
-"""Capture what a program prints: a folder that Sidenote watches for PDFs saved from "Microsoft Print to PDF". The drawing of pages is replaced by a
+"""Capture what a program prints: a folder that Snapjot watches for PDFs saved from "Microsoft Print to PDF". The drawing of pages is replaced by a
 made-up function in most tests; a few draw a made-up PDF (made here with QPdfWriter) through Windows' own PDF reader, which is local work only. No printer is
 used, listed or changed."""
 import os
@@ -24,7 +24,7 @@ PAGE = noise_image(40, 30, seed=9)
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -231,7 +231,7 @@ def test_a_file_over_20_megabytes_is_left_alone_with_a_sentence_and_not_looked_a
         f.write(b"%PDF-1.4\n")
         f.truncate(printwatch.MAX_BYTES + 1)
     w.look(3)
-    assert fake.calls == [] and w.said == ["huge.pdf is bigger than 20 MB, so Sidenote left it alone."] and big.exists()
+    assert fake.calls == [] and w.said == ["huge.pdf is bigger than 20 MB, so Snapjot left it alone."] and big.exists()
     w.look(3)
     assert len(w.said) == 1, "said once"
     with open(folder / "limit.pdf", "wb") as f:
@@ -243,13 +243,13 @@ def test_a_file_over_20_megabytes_is_left_alone_with_a_sentence_and_not_looked_a
 
 
 def test_a_pdf_with_more_than_30_pages_is_left_alone_with_a_sentence(folder):
-    fake = Fake(error="That PDF has more than 30 pages, so Sidenote left it alone.")
+    fake = Fake(error="That PDF has more than 30 pages, so Snapjot left it alone.")
     w = Watching(folder, fake)
     w.w.start()
     make_pdf(folder / "book.pdf")
     w.look(2)
     w.settle()
-    assert fake.calls[0][1] == 30 and w.got == [] and w.said == ["book.pdf: That PDF has more than 30 pages, so Sidenote left it alone."]
+    assert fake.calls[0][1] == 30 and w.got == [] and w.said == ["book.pdf: That PDF has more than 30 pages, so Snapjot left it alone."]
     w.look(3)
     assert len(fake.calls) == 1, "a file that failed is not tried at every look"
 
@@ -264,7 +264,7 @@ def test_a_file_that_is_not_a_pdf_inside_is_left_alone_and_other_names_are_never
     (folder / "sub").mkdir()
     (folder / "sub" / "inner.pdf").write_bytes(b"%PDF-1.4\ninside a folder")
     w.look(3)
-    assert fake.calls == [] and w.said == ["fake.pdf is not a PDF file, so Sidenote left it alone."]
+    assert fake.calls == [] and w.said == ["fake.pdf is not a PDF file, so Snapjot left it alone."]
     assert sorted(os.listdir(folder)) == ["fake.pdf", "half.pdf.tmp", "notes.txt", "sub"], "nothing was moved or deleted"
 
 
@@ -512,17 +512,17 @@ def test_the_pdf_is_drawn_by_a_child_process_that_ends_cleanly_and_this_process_
     pdf = make_pdf(tmp_path / "child.pdf", 2)
     work = tmp_path / "work"
     work.mkdir()
-    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "SIDENOTE_TEST": "1"}
-    r = subprocess.run([_sys.executable, os.path.join(root, "sidenote.py"), "--render-pdf", pdf, str(work), "30"], capture_output=True, text=True, timeout=120, env=env)
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "SNAPJOT_TEST": "1"}
+    r = subprocess.run([_sys.executable, os.path.join(root, "snapjot.py"), "--render-pdf", pdf, str(work), "30"], capture_output=True, text=True, timeout=120, env=env)
     lines = r.stdout.split()
     assert r.returncode == 0, ("the child's own end is clean, not the driver's crash (139)", r.returncode, r.stderr[-300:])
     assert "DONE" in lines and "OPENED" in lines and sorted(os.listdir(work)) == ["page0.png", "page1.png"]
-    bad = subprocess.run([_sys.executable, os.path.join(root, "sidenote.py"), "--render-pdf", str(tmp_path / "nothing.pdf"), str(work), "30"], capture_output=True, text=True, timeout=120, env=env)
+    bad = subprocess.run([_sys.executable, os.path.join(root, "snapjot.py"), "--render-pdf", str(tmp_path / "nothing.pdf"), str(work), "30"], capture_output=True, text=True, timeout=120, env=env)
     assert bad.returncode == 0 and bad.stdout.startswith("FAIL"), (bad.returncode, bad.stdout)
     import pdfrender as pr
 
     assert not hasattr(pr, "end_process"), "the program itself is never ended with TerminateProcess"
-    monkeypatch.setattr(pr, "_child_command", lambda: [_sys.executable, os.path.join(root, "sidenote.py"), "--render-pdf"])
+    monkeypatch.setattr(pr, "_child_command", lambda: [_sys.executable, os.path.join(root, "snapjot.py"), "--render-pdf"])
     assert len(pr.render(pdf, 30)) == 2
 
 
@@ -732,10 +732,10 @@ def test_a_helper_whose_reader_has_gone_ends_by_terminate_and_draws_no_more_page
     pdf = make_pdf(tmp_path / "long.pdf", 12)
     work = tmp_path / "work"
     work.mkdir()
-    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "SIDENOTE_TEST": "1"}
-    proc = subprocess.Popen([_sys.executable, os.path.join(root, "sidenote.py"), "--render-pdf", pdf, str(work), "30"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+    env = {**os.environ, "QT_QPA_PLATFORM": "offscreen", "SNAPJOT_TEST": "1"}
+    proc = subprocess.Popen([_sys.executable, os.path.join(root, "snapjot.py"), "--render-pdf", pdf, str(work), "30"], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
     assert proc.stdout.readline().startswith("OPENED")
-    proc.stdout.close()  # (Sidenote has gone: nobody reads the pipe any more)
+    proc.stdout.close()  # (Snapjot has gone: nobody reads the pipe any more)
     code = proc.wait(timeout=60)
     err = proc.stderr.read()
     assert code == 0 and "Traceback" not in err, ("ended by _terminate, not by a failing Python exit", code, err[-300:])
@@ -768,7 +768,7 @@ def test_a_helper_is_killed_when_the_program_that_started_it_ends_in_any_way(tmp
 def test_pages_a_helper_left_behind_are_swept_at_the_next_start(tmp_path):
     import editor
 
-    old, fresh, other = tmp_path / "sidenote-pdf-old", tmp_path / "sidenote-pdf-fresh", tmp_path / "unrelated"
+    old, fresh, other = tmp_path / "snapjot-pdf-old", tmp_path / "snapjot-pdf-fresh", tmp_path / "unrelated"
     for d in (old, fresh, other):
         d.mkdir()
         (d / "page0.png").write_bytes(b"x")
@@ -776,7 +776,7 @@ def test_pages_a_helper_left_behind_are_swept_at_the_next_start(tmp_path):
     os.utime(old, (long_ago, long_ago))
     os.utime(other, (long_ago, long_ago))
     assert editor.sweep_temp(str(tmp_path), max_age_days=10 / 1440, prefix=pdfrender.PREFIX) == 1
-    assert not old.exists() and fresh.exists() and other.exists(), "only an old sidenote-pdf folder goes"
+    assert not old.exists() and fresh.exists() and other.exists(), "only an old snapjot-pdf folder goes"
 
 
 def test_a_folder_cut_at_the_walk_limit_says_so_and_an_old_pdf_that_comes_into_view_later_is_not_a_new_print(folder, monkeypatch):

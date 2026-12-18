@@ -1,4 +1,4 @@
-"""Writes sidenote.ico (the program's icon, drawn by app.app_icon) with PNG pictures of every size inside."""
+"""Writes snapjot.ico (the program's icon, drawn by app.app_icon) with PNG pictures of every size inside."""
 import os
 import struct
 import sys
@@ -35,4 +35,4 @@ def main(path: str):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "sidenote.ico"))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapjot.ico"))

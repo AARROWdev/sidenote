@@ -809,7 +809,7 @@ class _Work:
         self._value = None
         self._error: Optional[BaseException] = None
         self._finished = threading.Event()
-        self._thread = threading.Thread(target=self._run, args=(fn, args), daemon=True, name="sidenote-grid")
+        self._thread = threading.Thread(target=self._run, args=(fn, args), daemon=True, name="snapjot-grid")
         self._thread.start()
 
     def _run(self, fn, args):

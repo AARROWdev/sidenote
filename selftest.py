@@ -1,4 +1,4 @@
-"""`Sidenote.exe --selftest <result.json>`: the real program on a real screen, checking what unit tests cannot: the real pixels of a
+"""`Snapjot.exe --selftest <result.json>`: the real program on a real screen, checking what unit tests cannot: the real pixels of a
 screen grab, the real window list, a real hotkey press and the exports of a real capture.
 
 It draws its own window and presses keys (that goes to whoever is at the keyboard), so it runs only inside Windows Sandbox and
@@ -40,7 +40,7 @@ def _sandbox() -> bool:
 
 
 def backdrop() -> int:
-    """A full-screen red window that belongs to THIS process, run as a second copy of the program by the recording check: Sidenote keeps its own
+    """A full-screen red window that belongs to THIS process, run as a second copy of the program by the recording check: Snapjot keeps its own
     windows out of a recording, so only another program's window can stand for the screen being recorded. Closes itself after a minute."""
     if not _sandbox():  # (a full-screen, always-on-top red window must never appear on a real desktop)
         print("Refused: this only runs in the Windows Sandbox.")
@@ -62,8 +62,8 @@ def smoke(result_path: str) -> int:
     program), a picture is annotated, redacted and exported, and the files are read back. Writes JSON; 0 when all is well."""
     import tempfile
 
-    os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-smoke-")
-    os.environ["SIDENOTE_TEST"] = "1"
+    os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-smoke-")
+    os.environ["SNAPJOT_TEST"] = "1"
     out = {"ok": False}
     try:
         from PySide6.QtCore import QRect
@@ -83,7 +83,7 @@ def smoke(result_path: str) -> int:
         d = Document(img)
         d.add(Item("pin", x=40, y=40, text="smoke"))
         d.redact(QRect(0, 0, 100, 100))
-        folder = tempfile.mkdtemp(prefix="sidenote-smoke-out-")
+        folder = tempfile.mkdtemp(prefix="snapjot-smoke-out-")
         png = export.save_png(d, os.path.join(folder, "a.png"))
         back = QImage(png)
         for ext in (".jpg", ".bmp", ".tif", ".webp"):  # the image plugins are really in the packed program
@@ -94,9 +94,9 @@ def smoke(result_path: str) -> int:
             raise RuntimeError("the PDF is not a PDF")
         store.save(d)
         ctl = appmod.Controller(grab=lambda: (img, QRect(0, 0, 300, 200)), use_tray=False, register_keys=False)
-        import sidenote
+        import snapjot
 
-        out.update(version=sidenote.VERSION, ok=back.width() > 300 and back.pixel(10, 10) == 0xFF000000 and store.load(d.id) is not None,
+        out.update(version=snapjot.VERSION, ok=back.width() > 300 and back.pixel(10, 10) == 0xFF000000 and store.load(d.id) is not None,
                    size=[back.width(), back.height()], screens=len(qa.screens()), icon=not appmod.app_icon().isNull(),
                    network_modules=sorted(m for m in sys.modules if m.split(".")[0] in nm.LOADED_PROBE or "QtNetwork" in m))
         out["ok"] = out["ok"] and not out["network_modules"]
@@ -159,7 +159,7 @@ def _scroll_failure(res, rows, crows, offsets, ch, result_path, rect, frames=())
         out["static_rows_exact_per_pair"] = exact
     except Exception as e:
         out["frames_error"] = repr(e)
-    try:  # the fixture window itself, grabbed directly now: did IT paint its last row (a fixture problem if not), or did Sidenote stitch wrong?
+    try:  # the fixture window itself, grabbed directly now: did IT paint its last row (a fixture problem if not), or did Snapjot stitch wrong?
         import capture
 
         now = capture.grab_rect(rect)
@@ -181,8 +181,8 @@ def run(result_path: str) -> int:
         print("The self test draws windows and presses keys: it runs only inside Windows Sandbox.")
         return 2
     results = {}
-    os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-selftest-")
-    os.environ["SIDENOTE_TEST"] = "1"
+    os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-selftest-")
+    os.environ["SNAPJOT_TEST"] = "1"
     from PySide6.QtCore import QRect
     from PySide6.QtGui import QColor, QImage, QPainter
     from PySide6.QtWidgets import QApplication, QWidget
@@ -242,7 +242,7 @@ def run(result_path: str) -> int:
             results[name] = {"ok": False, "detail": traceback.format_exc()}
 
     sw = Swatch()
-    sw.setWindowTitle("Sidenote selftest swatch")
+    sw.setWindowTitle("Snapjot selftest swatch")
     sw.setGeometry(20, 20, 400, 300)  # inside the smallest screen this is run on (a 2x screen is about 730 x 400 logical pixels)
     sw.show()
     sw.raise_()
@@ -325,7 +325,7 @@ def run(result_path: str) -> int:
         d.redact(QRect(0, 0, w // 2, h // 2))
         d.forget_history()
         d.add(Item("pin", x=300, y=200, text="check this"))
-        out = tempfile.mkdtemp(prefix="sidenote-selftest-out-")
+        out = tempfile.mkdtemp(prefix="snapjot-selftest-out-")
         png = export.save_png(d, os.path.join(out, "a.png"))
         md = export.export_markdown(d, os.path.join(out, "md"))
         gd = export.export_guide([d], os.path.join(out, "guide"), "Guide")
@@ -360,7 +360,7 @@ def run(result_path: str) -> int:
         label = QLabel()
         label.setPixmap(pix)
         area = QScrollArea()
-        area.setWindowTitle("Sidenote selftest scroller")
+        area.setWindowTitle("Snapjot selftest scroller")
         area.setWidget(label)
         area.setGeometry(20, 20, 440, min(420, qa.primaryScreen().geometry().height() - 90))
         area.show()
@@ -440,7 +440,7 @@ def run(result_path: str) -> int:
     check("a real key press reaches the program", real_hotkey)
 
     def clipboard_history():
-        """What Windows itself says about the clipboard after Sidenote copies a picture: the three formats are there and ask for
+        """What Windows itself says about the clipboard after Snapjot copies a picture: the three formats are there and ask for
         no history, no cloud copy and no monitoring (read back with the Win32 clipboard calls, not through Qt)."""
         import export
         from document import Document
@@ -501,7 +501,7 @@ def run(result_path: str) -> int:
         from document import Document
         import export as ex
 
-        folder = tempfile.mkdtemp(prefix="sidenote-formats-")
+        folder = tempfile.mkdtemp(prefix="snapjot-formats-")
         base = QImage(60, 40, QImage.Format_ARGB32)
         base.fill(QColor("#336699"))
         d = Document(base)
@@ -635,7 +635,7 @@ def run(result_path: str) -> int:
         from PySide6.QtWidgets import QPushButton, QVBoxLayout
 
         win = QWidget()
-        win.setWindowTitle("Sidenote steps window")
+        win.setWindowTitle("Snapjot steps window")
         lay = QVBoxLayout(win)
         btn = QPushButton("Save")
         btn.setAccessibleName("Save")
@@ -698,7 +698,7 @@ def run(result_path: str) -> int:
         screen = QGuiApplication.primaryScreen()
         g = screen.geometry()
         phys = capture.physical_rect(g, screen.devicePixelRatio())
-        cmd = [sys.executable, "--selftest-backdrop"] if getattr(sys, "frozen", False) else [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sidenote.py"), "--selftest-backdrop"]
+        cmd = [sys.executable, "--selftest-backdrop"] if getattr(sys, "frozen", False) else [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapjot.py"), "--selftest-backdrop"]
         foreign = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=0x08000000)
 
         def stop():
@@ -719,7 +719,7 @@ def run(result_path: str) -> int:
 
     def record_screen():
         """The real thing end to end, on a throwaway machine: the real screen is recorded to a real MP4 by Windows' own encoder, an area chosen to be
-        hidden is black in the file, and neither the recording's own bar nor a window of Sidenote's opened DURING the recording is in the picture.
+        hidden is black in the file, and neither the recording's own bar nor a window of Snapjot's opened DURING the recording is in the picture.
         Sound is probed only to see whether a device exists (nothing is recorded from it)."""
         import clips
         import recordsession
@@ -749,7 +749,7 @@ def run(result_path: str) -> int:
             got = {}
             session.finished.connect(lambda cid, note: got.update(cid=cid, note=note))
             QTest.qWait(700)
-            blue.show()  # a window of Sidenote's that opens while it records
+            blue.show()  # a window of Snapjot's that opens while it records
             QTest.qWait(2200)
             bar_rect = stepsession.widget_rect(session.bar)
             blue_rect = stepsession.widget_rect(blue)
@@ -792,7 +792,7 @@ def run(result_path: str) -> int:
         finally:
             stop_foreign()  # (whichever way this ends, the second program's window does not stay on the screen)
 
-    check("screen recording: the real screen to a real MP4, a hidden area black, the bar and Sidenote's own windows kept out", record_screen)
+    check("screen recording: the real screen to a real MP4, a hidden area black, the bar and Snapjot's own windows kept out", record_screen)
 
     def native_window_hidden():
         """for real: a window that is not Qt's (a Windows message box stands in for a file dialog: both are made by Windows, in this process)
@@ -806,7 +806,7 @@ def run(result_path: str) -> int:
         u.PostMessageW.argtypes = [wintypes.HWND, ctypes.c_uint, wintypes.WPARAM, wintypes.LPARAM]
         u.GetWindowDisplayAffinity.argtypes = [wintypes.HWND, ctypes.POINTER(wintypes.DWORD)]
         before = set(capture.own_windows(1, 1))
-        threading.Thread(target=lambda: u.MessageBoxW(None, "Sidenote's self test: this box closes itself.", "Sidenote self test", 0), daemon=True).start()
+        threading.Thread(target=lambda: u.MessageBoxW(None, "Snapjot's self test: this box closes itself.", "Snapjot self test", 0), daemon=True).start()
         handle = 0
         for _ in range(40):
             QTest.qWait(250)
@@ -853,7 +853,7 @@ def run(result_path: str) -> int:
         from PySide6.QtGui import QColor, QImage
 
         listed = webcam.cameras()  # (only asks which exist: no exception, whatever the answer)
-        cam_dir = tempfile.mkdtemp(prefix="sidenote-cam-")  # (removed when the check ends, whatever it does)
+        cam_dir = tempfile.mkdtemp(prefix="snapjot-cam-")  # (removed when the check ends, whatever it does)
         stand_in = os.path.join(cam_dir, "camera.mp4")
         try:  # (from the line after mkdtemp: whatever goes wrong before the main try, the folder goes too)
             cw = export.ClipWriter(stand_in, 160, 120, 10)
@@ -983,7 +983,7 @@ def run(result_path: str) -> int:
     check("the options of a recording are not hidden under the picker's frozen picture", record_dialog_not_under_the_picker)
 
     def editor_identity():
-        """Sidenote Editor is its own app to Windows: its real window carries its own taskbar identity (the capture window does not take it), and a start opens it."""
+        """Snapjot Editor is its own app to Windows: its real window carries its own taskbar identity (the capture window does not take it), and a start opens it."""
         import handoff
 
         ctl.show_library()
@@ -996,10 +996,10 @@ def run(result_path: str) -> int:
         panel_id = handoff.window_app_id(int(ctl.capture_window.winId()))
         shell.close()
         ctl.capture_window.close()
-        return (editor_id == handoff.EDITOR_APP_ID and panel_id != handoff.EDITOR_APP_ID and title == "Sidenote Editor",
+        return (editor_id == handoff.EDITOR_APP_ID and panel_id != handoff.EDITOR_APP_ID and title == "Snapjot Editor",
                 {"the Editor window's identity": editor_id, "its title": title, "the capture window's own identity (none: it has the program's)": panel_id})
 
-    check("Sidenote Editor is its own app to Windows: its window has its own taskbar identity", editor_identity)
+    check("Snapjot Editor is its own app to Windows: its window has its own taskbar identity", editor_identity)
 
     results["_screens"] = [[s.geometry().x(), s.geometry().y(), s.geometry().width(), s.geometry().height(), s.devicePixelRatio()] for s in qa.screens()]
     try:

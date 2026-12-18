@@ -8,7 +8,7 @@ How a click is handled (and what that can and cannot promise):
     picture is "the screen just after the click", not a promise of the screen before it;
   * the step is kept in the library by a worker thread, so the clicks never wait for a disk. A picture is held in memory for about a second
     at most (longer while saves are behind).
-Windows of Sidenote itself (every one that is open, a dialog or the tray menu too) are never pictured, and a click on them is not a step.
+Windows of Snapjot itself (every one that is open, a dialog or the tray menu too) are never pictured, and a click on them is not a step.
 If Windows turns the click listener off (it does so, without a word, when a hook is too slow) a watchdog notices and the bar says so.
 """
 from __future__ import annotations
@@ -116,7 +116,7 @@ class _Describer(QObject):
     def _start_thread(self):
         self._gen += 1
         self._q = queue.Queue()
-        self._thread = threading.Thread(target=self._run, args=(self._gen, self._q), daemon=True, name="sidenote-uia")
+        self._thread = threading.Thread(target=self._run, args=(self._gen, self._q), daemon=True, name="snapjot-uia")
         self._thread.start()
 
     def request(self, token: int, x: int, y: int, wait_ms: int = ANSWER_WAIT_MS + 300):
@@ -355,7 +355,7 @@ class StepSession(QObject):
             return
         pt = QPoint(c.x, c.y)
         if any(widget_rect(w).contains(pt) for w in self._own_widgets() if w.isVisible()) or widget_rect(self.bar).contains(pt):
-            return  # a click on any window of Sidenote's own is not a step (the Stop button is one of them)
+            return  # a click on any window of Snapjot's own is not a step (the Stop button is one of them)
         if len(self._pending) >= MAX_IN_FLIGHT:
             self.skipped += 1
             self.bar.note = " (saving is behind: some clicks were skipped)"

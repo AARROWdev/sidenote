@@ -17,7 +17,7 @@ from editor import Editor
 
 @pytest.fixture
 def ed(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(400, 300, seed=3))
     e = Editor(d, settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))
     e.show()
@@ -319,7 +319,7 @@ def test_typing_in_a_note_after_moving_its_pin_is_a_new_undo_step(ed):
     assert p.text == "A" and p.x == moved_x  # only the typing was taken back
 
 
-def test_every_picture_sidenote_copies_asks_windows_for_no_history_cloud_or_monitoring(ed):
+def test_every_picture_snapjot_copies_asks_windows_for_no_history_cloud_or_monitoring(ed):
     """Win+V history would keep the unredacted copy of 'copy every capture'; the three formats are set by the one clipboard helper."""
     import export
 
@@ -413,7 +413,7 @@ def test_damaged_custom_colors_in_the_settings_file_are_dropped(ed):
     import json
     import os
 
-    os.makedirs(store.home(), exist_ok=True)  # (the ed fixture points SIDENOTE_DATA into the test's own folder)
+    os.makedirs(store.home(), exist_ok=True)  # (the ed fixture points SNAPJOT_DATA into the test's own folder)
     with open(os.path.join(store.home(), "settings.json"), "w") as f:
         json.dump({"custom_colors": ["#123456", "red", 5, "#GGGGGG", "#abcdef"] + ["#000001"] * 20}, f)
     got = store.load_settings()["custom_colors"]
@@ -769,7 +769,7 @@ def test_save_project_from_the_editor_menu(ed, tmp_path, monkeypatch):
     path = str(tmp_path / "out")
     monkeypatch.setattr(QFileDialog, "getSaveFileName", staticmethod(lambda *a, **k: (path, "")))
     ed.save_project()
-    assert os.path.exists(path + ".sidenote")
+    assert os.path.exists(path + ".snapjot")
     ed._dirty = False
 
 
@@ -1240,7 +1240,7 @@ def test_closing_the_window_while_the_program_is_waited_for_raises_nothing_and_t
     import store
     from editor import Editor
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     warned = []
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: warned.append(a[2]), "warning"))
     e = Editor(Document(noise_image(120, 80, seed=5)), settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))

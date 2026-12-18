@@ -1,4 +1,4 @@
-"""A second start of Sidenote hands over to the running copy (no message), and every window groups under the shortcut's taskbar identity."""
+"""A second start of Snapjot hands over to the running copy (no message), and every window groups under the shortcut's taskbar identity."""
 import os
 import re
 import subprocess
@@ -29,7 +29,7 @@ def _pump(until, seconds=5.0):
 
 @pytest.fixture
 def name():
-    return "SidenoteTestShow%d" % os.getpid()
+    return "SnapjotTestShow%d" % os.getpid()
 
 
 def test_a_second_start_makes_the_running_copy_show_its_window_once_for_each_start(name):
@@ -65,30 +65,30 @@ def test_with_no_running_copy_that_listens_nobody_is_asked_and_the_sentence_stay
     assert slept, "it asked again for a moment (a copy that is still starting)"
 
 
-def test_the_second_start_in_sidenote_py_asks_the_copy_that_holds_the_lock_and_says_nothing(name, monkeypatch):
-    import sidenote
+def test_the_second_start_in_snapjot_py_asks_the_copy_that_holds_the_lock_and_says_nothing(name, monkeypatch):
+    import snapjot
 
     asked = []
     monkeypatch.setattr(handoff, "ask_running", lambda pid=0, *a, **k: (asked.append(pid), True)[1])
 
     class Lock:
         def getLockInfo(self):
-            return 4321, "host", "Sidenote"  # (the shape Qt gives: pid, host, program)
+            return 4321, "host", "Snapjot"  # (the shape Qt gives: pid, host, program)
 
-    assert sidenote._hand_off(Lock()) is True and asked == [4321]
+    assert snapjot._hand_off(Lock()) is True and asked == [4321]
 
     class NoInfo:
         def getLockInfo(self):
             raise RuntimeError("no file")
 
-    assert sidenote._hand_off(NoInfo()) is True and asked == [4321, 0]
+    assert snapjot._hand_off(NoInfo()) is True and asked == [4321, 0]
 
 
 def test_main_says_the_old_sentence_only_when_nobody_could_be_asked_and_the_start_order_is_right():
     import inspect
-    import sidenote
+    import snapjot
 
-    src = inspect.getsource(sidenote.main)
+    src = inspect.getsource(snapjot.main)
     assert "_start_or_hand_off(lock, editor)" in src and src.index("_start_or_hand_off(lock, editor)") < src.index("already running")
     assert src.index("handoff.set_app_id()") < src.index("QApplication(sys.argv[:1])"), "the identity is set before any window"
     assert src.index("handoff.Listener()") < src.index("start_controller()") < src.index("listener.attach(ctl.show_capture_window)")
@@ -99,19 +99,19 @@ def test_the_process_takes_the_identity_of_the_shortcut_and_the_installer_gives_
     code = "import handoff; assert handoff.current_app_id() is None; assert handoff.set_app_id(); print(handoff.current_app_id())"
     r = subprocess.run([sys.executable, "-I", "-c", "import sys; sys.path.insert(0, %r); %s" % (str(ROOT), code)], capture_output=True, text=True, timeout=60)
     assert r.stdout.strip() == handoff.APP_ID, r
-    iss = (ROOT / "installer" / "sidenote.iss").read_text(encoding="utf-8")
+    iss = (ROOT / "installer" / "snapjot.iss").read_text(encoding="utf-8")
     icons = [ln for ln in iss.splitlines() if re.match(r'\s*Name: "\{auto(programs|desktop)\}', ln)]
     assert len(icons) == 4
     for ln in icons:
-        editor = "Sidenote Editor" in ln
+        editor = "Snapjot Editor" in ln
         assert 'AppUserModelID: "%s"' % (handoff.EDITOR_APP_ID if editor else handoff.APP_ID) in ln, ln
         assert ('Parameters: "--editor"' in ln) == editor, ln  # (the Editor's shortcuts start the program with --editor, the others plainly)
     assert handoff.APP_ID != handoff.EDITOR_APP_ID
 
 
 def test_a_real_second_start_ends_without_a_window_and_the_first_copy_is_told(tmp_path):
-    """Two real processes: the first holds the event, the second (the real sidenote._hand_off with a fake lock) sets it and ends at once."""
-    name = "SidenoteTestReal%d" % os.getpid()
+    """Two real processes: the first holds the event, the second (the real snapjot._hand_off with a fake lock) sets it and ends at once."""
+    name = "SnapjotTestReal%d" % os.getpid()
     ln = handoff.Listener(name)
     QApplication.instance() or QApplication([])
     shown = []
@@ -132,7 +132,7 @@ def test_qts_own_lock_info_has_the_shape_the_hand_off_reads(tmp_path):
     assert lock.tryLock(100)
     try:
         seen = []
-        import sidenote
+        import snapjot
 
         real = handoff.ask_running
         handoff.ask_running = lambda pid=0, *a, **k: (seen.append(pid), True)[1]
@@ -140,7 +140,7 @@ def test_qts_own_lock_info_has_the_shape_the_hand_off_reads(tmp_path):
             other = QLockFile(str(tmp_path / "x.lock"))
             other.setStaleLockTime(0)
             assert not other.tryLock(50)
-            assert sidenote._hand_off(other) and seen == [os.getpid()], seen
+            assert snapjot._hand_off(other) and seen == [os.getpid()], seen
         finally:
             handoff.ask_running = real
     finally:
@@ -152,7 +152,7 @@ def test_the_event_is_named_for_the_data_folder_so_a_copy_with_its_own_folder_ne
     na, nb = handoff.event_name(str(a)), handoff.event_name(str(b))
     assert na != nb and na.startswith(handoff.EVENT_PREFIX)
     assert handoff.event_name(str(a)) == na and handoff.event_name(str(a).upper()) == na, "the same folder, however it is spelled"
-    assert handoff.event_name() == handoff.event_name(os.environ["SIDENOTE_DATA"]), "by default the copy's own folder"
+    assert handoff.event_name() == handoff.event_name(os.environ["SNAPJOT_DATA"]), "by default the copy's own folder"
     QApplication.instance() or QApplication([])
     shown_a, shown_b = [], []
     la, lb = handoff.Listener(na), handoff.Listener(nb)
@@ -179,24 +179,24 @@ class _FakeLock:
         return self.err
 
     def getLockInfo(self):
-        return 77, "host", "Sidenote"
+        return 77, "host", "Snapjot"
 
 
 def test_a_start_that_loses_the_lock_asks_the_holder_and_takes_the_lock_once_more_before_giving_the_sentence(monkeypatch):
     from PySide6.QtCore import QLockFile
-    import sidenote
+    import snapjot
 
     failed = QLockFile.LockFailedError
     monkeypatch.setattr(handoff, "ask_running", lambda *a, **k: True)
-    assert sidenote._start_or_hand_off(_FakeLock([True], failed)) == "started"
+    assert snapjot._start_or_hand_off(_FakeLock([True], failed)) == "started"
     lock = _FakeLock([False], failed)
-    assert sidenote._start_or_hand_off(lock) == "handed" and lock.tried == 1
+    assert snapjot._start_or_hand_off(lock) == "handed" and lock.tried == 1
     monkeypatch.setattr(handoff, "ask_running", lambda *a, **k: False)
     ending = _FakeLock([False, True], failed)  # (the first copy was ending: its event went before its lock did)
-    assert sidenote._start_or_hand_off(ending) == "started" and ending.tried == 2
-    assert sidenote._start_or_hand_off(_FakeLock([False, False], failed)) == "running"
-    assert sidenote._start_or_hand_off(_FakeLock([False], QLockFile.PermissionError)) == "folder"
-    assert sidenote._start_or_hand_off(_FakeLock([False, False], QLockFile.UnknownError)) == "folder"
+    assert snapjot._start_or_hand_off(ending) == "started" and ending.tried == 2
+    assert snapjot._start_or_hand_off(_FakeLock([False, False], failed)) == "running"
+    assert snapjot._start_or_hand_off(_FakeLock([False], QLockFile.PermissionError)) == "folder"
+    assert snapjot._start_or_hand_off(_FakeLock([False, False], QLockFile.UnknownError)) == "folder"
 
 
 def test_the_default_event_of_both_sides_is_the_one_of_this_data_folder():
@@ -227,7 +227,7 @@ def test_a_window_can_carry_its_own_taskbar_identity_other_than_the_process():
     h, destroy = _hidden_window()
     try:
         assert handoff.window_app_id(h) is None
-        assert handoff.set_window_properties(h, handoff.EDITOR_APP_ID, '"C:\\x\\Sidenote.exe" --editor', "Sidenote Editor", "C:\\x\\Sidenote.exe,0")
+        assert handoff.set_window_properties(h, handoff.EDITOR_APP_ID, '"C:\\x\\Snapjot.exe" --editor', "Snapjot Editor", "C:\\x\\Snapjot.exe,0")
         assert handoff.window_app_id(h) == handoff.EDITOR_APP_ID
     finally:
         destroy()
@@ -254,7 +254,7 @@ def test_the_editor_has_an_event_of_its_own_so_each_start_opens_its_own_window(n
 
 
 def test_a_start_of_the_editor_asks_for_the_editor_and_a_plain_start_for_the_panel(monkeypatch):
-    import sidenote
+    import snapjot
 
     got = []
     monkeypatch.setattr(handoff, "ask_running", lambda pid=0, name=None, wait_s=0, sleep=None, editor=False: (got.append(editor), True)[1])
@@ -263,18 +263,18 @@ def test_a_start_of_the_editor_asks_for_the_editor_and_a_plain_start_for_the_pan
         def getLockInfo(self):
             return 1, "h", "p"
 
-    sidenote._hand_off(Lock())
-    sidenote._hand_off(Lock(), editor=True)
+    snapjot._hand_off(Lock())
+    snapjot._hand_off(Lock(), editor=True)
     assert got == [False, True]
 
 
 def test_main_shows_the_editor_for_the_editor_shortcut_and_listens_for_both_events():
     import inspect
-    import sidenote
+    import snapjot
 
-    src = inspect.getsource(sidenote.main)
+    src = inspect.getsource(snapjot.main)
     assert '"--editor" in argv' in src and "_start_or_hand_off(lock, editor)" in src
-    assert "handoff.Listener(editor=True)" in src and "editor_listener.attach(ctl.show_library)" in src and "editor_listener.close()" in src
+    assert "handoff.Listener(editor=True)" in src and "editor_listener.attach(lambda: (ctl.show_library(), _open_waiting(ctl)))" in src and "editor_listener.close()" in src
     assert src.index("    if editor:\n        ctl.show_library()") < src.index("ctl.show_capture_window()\n    code = app.exec()")
 
 
@@ -282,14 +282,14 @@ def test_the_editor_window_gets_its_own_identity_when_it_is_made(tmp_path, monke
     import app as appmod
     import hotkeys
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     told = []
     monkeypatch.setattr(handoff, "set_window_properties", lambda hwnd, app_id, command="", name="", icon="": (told.append((app_id, name)), True)[1])
     ctl = appmod.Controller(grab=lambda: None, windows=lambda own=(): [], use_tray=False, register_keys=False)
     ctl.show_library()
-    assert told == [(handoff.EDITOR_APP_ID, "Sidenote Editor")]
+    assert told == [(handoff.EDITOR_APP_ID, "Snapjot Editor")]
     ctl.show_library()
     assert len(told) == 1  # (once, when the window is made)
     ctl.shell.close()

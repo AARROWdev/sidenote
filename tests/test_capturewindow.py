@@ -436,7 +436,7 @@ def test_the_tray_icon_opens_the_capture_window_and_its_menu_names_it(monkeypatc
     ctl = appmod.Controller(grab=lambda: FAKE, windows=lambda own=(): [], use_tray=True, register_keys=False)
     tray = FakeTray.made[0]
     texts_ = [a.text() for a in tray.menu.actions()]
-    assert "Capture window…" in texts_ and texts_.index("Capture window…") < texts_.index("Sidenote Editor…")
+    assert "Capture window…" in texts_ and texts_.index("Capture window…") < texts_.index("Snapjot Editor…")
     shown = []
     monkeypatch.setattr(ctl, "show_capture_window", lambda tab=None: shown.append(tab))
     monkeypatch.setattr(ctl, "show_library", lambda: shown.append("library"))

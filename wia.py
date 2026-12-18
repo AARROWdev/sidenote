@@ -3,7 +3,7 @@
 Two things are asked of it: the NAMES of the scanners and cameras on this computer, and one picture from one of them. The COM calls are made
 by hand through ctypes (com.py; no extra package), like uia.py. The device's own dialog is never used: the resolution and the color choice are
 written to the device's item, then Windows hands the picture over (IWiaTransfer) into a file in a folder the caller made for it. The file name
-is Sidenote's own, never one the device suggests.
+is Snapjot's own, never one the device suggests.
 
 The two functions that really reach Windows are `_list` and `_acquire`; tests replace them (and test the rest against made-up COM objects).
 Both are slow and can stall on a device that does not answer: callers run them on a thread of their own (scanjob.py).
@@ -94,7 +94,7 @@ _WHY = {
     0x80210007: "The scanner is still warming up. Try again in a moment.",
     0x80210008: "The scanner needs attention (look at its lights or its screen).",
     0x80210009: "That picture was deleted from the device.",
-    0x8021000A: "Sidenote could not talk to the scanner or camera. Check the cable.",
+    0x8021000A: "Snapjot could not talk to the scanner or camera. Check the cable.",
     0x8021000D: "Another program is using the scanner or camera.",
     0x8021000E: "The scanner's driver stopped working.",
     0x80210010: "The cover of the scanner is open.",
@@ -375,7 +375,7 @@ class _Session:
             if cancel.is_set():
                 raise Canceled("Canceled.")
             if cb.bytes > MAX_IMAGE_BYTES:
-                raise ScanError("The picture was larger than Sidenote takes (400 MB), so it was stopped. Choose a lower resolution or the gray choice and try again.")
+                raise ScanError("The picture was larger than Snapjot takes (400 MB), so it was stopped. Choose a lower resolution or the gray choice and try again.")
             if cb.ended < 1:  # (nothing complete arrived)
                 raise ScanError(explain(hr) if hr < 0 else "The scanner or camera did not give a picture.")
             if not os.path.isfile(path):

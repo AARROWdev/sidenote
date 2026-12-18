@@ -19,7 +19,7 @@ from conftest import noise_image
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -116,7 +116,7 @@ def test_a_preset_with_effects_saves_the_picture_with_them_and_never_without(tmp
 
     settle(900)
     files = os.listdir(tmp_path / "pics")
-    assert len(files) == 1 and files[0].endswith(".png") and "Sidenote" in files[0]
+    assert len(files) == 1 and files[0].endswith(".png") and "Snapjot" in files[0]
     from PySide6.QtGui import QImage
 
     out = QImage(str(tmp_path / "pics" / files[0]))

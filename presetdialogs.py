@@ -31,9 +31,9 @@ class PresetsDialog(QDialog):
         self._loading = False
         # the file dialogs and questions (tests give their own)
         self.ask_save = lambda suggested: QFileDialog.getSaveFileName(self, "Export presets", suggested, presets.FILE_FILTER)[0]
-        self.ask_open = lambda: QFileDialog.getOpenFileName(self, "Import presets", "", presets.FILE_FILTER + ";;All files (*)")[0]
-        self.confirm = lambda text: plain_message(self, QMessageBox.Question, "Sidenote", text, QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes
-        self.tell = lambda text: plain_message(self, QMessageBox.Information, "Sidenote", text)
+        self.ask_open = lambda: QFileDialog.getOpenFileName(self, "Import presets", "", presets.OPEN_FILTER + ";;All files (*)")[0]
+        self.confirm = lambda text: plain_message(self, QMessageBox.Question, "Snapjot", text, QMessageBox.Yes | QMessageBox.No, QMessageBox.Yes) == QMessageBox.Yes
+        self.tell = lambda text: plain_message(self, QMessageBox.Information, "Snapjot", text)
         outer = QVBoxLayout(self)
         outer.addWidget(QLabel(safetext.plain("A preset takes a picture its own way and sends it where you say, with one key press.")))
         row = QHBoxLayout()
@@ -163,13 +163,13 @@ class PresetsDialog(QDialog):
 
     # ---- preset files ----
     def export_presets(self, selected_only: bool = False) -> bool:
-        """The presets (all, or the one chosen) written to a .sidepresets file the person names. True when a file was written."""
+        """The presets (all, or the one chosen) written to a .snappresets file the person names. True when a file was written."""
         n = self.list.currentRow()
         items = [self.items[n]] if selected_only and 0 <= n < len(self.items) else self.items
         if not items:
             self.tell("There are no presets to export.")
             return False
-        stem = "".join("-" if (c in '/\\:*?"<>|' or ord(c) < 32) else c for c in (items[0]["name"] if selected_only else "Sidenote presets")).strip(" .") or "Sidenote presets"
+        stem = "".join("-" if (c in '/\\:*?"<>|' or ord(c) < 32) else c for c in (items[0]["name"] if selected_only else "Snapjot presets")).strip(" .") or "Snapjot presets"
         suggested = stem + presets.FILE_EXT  # (a name may hold characters a file name cannot)
         path = self.ask_save(suggested)
         if not path:
@@ -194,13 +194,13 @@ class PresetsDialog(QDialog):
         return True
 
     def import_presets(self) -> bool:
-        """Presets read from a .sidepresets file are added after the ones here (the file is not trusted: see presets.read_file and presets.merge). The person
+        """Presets read from a .snappresets file are added after the ones here (the file is not trusted: see presets.read_file and presets.merge). The person
         is told what will be added first. True when some were added (they are kept when this window is accepted, like any other change)."""
         path = self.ask_open()
         if not path:
             return False
-        if store.is_network(path):  # a preset file on another computer is not read (nothing of Sidenote goes over a network)
-            self.tell("Choose a preset file on this computer: Sidenote does not read one from a network share.")
+        if store.is_network(path):  # a preset file on another computer is not read (nothing of Snapjot goes over a network)
+            self.tell("Choose a preset file on this computer: Snapjot does not read one from a network share.")
             return False
         try:
             with open(path, "rb") as f:  # (at most one byte more than the limit is read, however big the file is)

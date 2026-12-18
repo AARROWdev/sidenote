@@ -14,7 +14,7 @@ foreach ($scale in '1', '1.25', '1.5', '1.75', '2') {
     $env:QT_ENABLE_HIGHDPI_SCALING = '1'
     $f = "C:\evidence\selftest-$scale.json"
     Remove-Item $f -ErrorAction SilentlyContinue
-    $p = Start-Process 'C:\app\Sidenote.exe' -ArgumentList '--selftest', $f -Wait -PassThru
+    $p = Start-Process 'C:\app\Snapjot.exe' -ArgumentList '--selftest', $f -Wait -PassThru
     if (Test-Path $f) {
         $j = Get-Content $f -Raw | ConvertFrom-Json
         $got = if ($j._screens) { $j._screens[0][4] } else { 0 }

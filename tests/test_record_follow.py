@@ -15,7 +15,7 @@ BOUNDS = QRect(0, 0, 1000, 600)
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
 
 
 def desktop(log):

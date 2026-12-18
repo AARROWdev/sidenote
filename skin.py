@@ -1,4 +1,4 @@
-"""Sidenote's look: dusk, a soft gradient behind glass panels, in Inter, with twenty presets to choose from (Settings > Look).
+"""Snapjot's look: dusk, a soft gradient behind glass panels, in Inter, with twenty presets to choose from (Settings > Look).
 
 A preset is three gradient colors (top-left to bottom-right), a glow color for the far corner and the button (accent) color. Everything else (the glass
 panels, the text colors, the selection) is worked out from those, and every pair of text and its background is made to reach a contrast of 4.5 on

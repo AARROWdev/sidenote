@@ -2,7 +2,7 @@
 audio) and a reader that gives the frames and sound back. Everything is called by hand through ctypes over com.py, which counts and
 releases every object, so a run (and a failed run) leaves nothing behind.
 
-Qt's own multimedia module is not used: it pulls in the network module, which Sidenote keeps out of the program.
+Qt's own multimedia module is not used: it pulls in the network module, which Snapjot keeps out of the program.
 
 Frames go in and come out as bytes of 32-bit pixels, blue-green-red-unused, the top row first. Times are in 100-nanosecond units
 (Media Foundation's own). Sound is 16-bit stereo at 48000 Hz.

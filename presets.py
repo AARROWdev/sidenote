@@ -87,13 +87,15 @@ def hotkey_name(index: int) -> str:
     return f"preset{index + 1}"
 
 
-# ---- preset files (.sidepresets): a few presets to give to another computer or keep as a copy ----
-FILE_KIND = "sidenote-presets"
+# ---- preset files (.snappresets): a few presets to give to another computer or keep as a copy ----
+FILE_KIND = "snapjot-presets"
 FILE_VERSION = 1
-FILE_EXT = ".sidepresets"
-FILE_FILTER = "Sidenote presets (*.sidepresets)"
+FILE_EXT = ".snappresets"
+FILE_FILTER = "Snapjot presets (*.snappresets)"
+OPEN_FILTER = "Snapjot presets (*.snappresets *.sidepresets)"  # (.sidepresets: a preset file from before the program was renamed, 0.1)
+_FILE_KINDS = (FILE_KIND, "sidenote-presets")
 MAX_FILE_BYTES = 200 * 1024  # a file bigger than this is not read at all
-MAX_READ = 500  # the most entries looked at in one file (the rest are not presets Sidenote will ever add: the limit is MAX_PRESETS)
+MAX_READ = 500  # the most entries looked at in one file (the rest are not presets Snapjot will ever add: the limit is MAX_PRESETS)
 
 
 class FileError(ValueError):
@@ -101,12 +103,12 @@ class FileError(ValueError):
 
 
 def export_text(items) -> str:
-    """The presets as the text of a .sidepresets file: JSON, data only (a name, a way, a wait, effects, where it goes, a hotkey), with a version number."""
+    """The presets as the text of a .snappresets file: JSON, data only (a name, a way, a wait, effects, where it goes, a hotkey), with a version number."""
     return json.dumps({"format": FILE_KIND, "version": FILE_VERSION, "presets": clean_list(items)}, indent=1, ensure_ascii=False) + "\n"
 
 
 def read_file(data: bytes) -> dict:
-    """What a .sidepresets file holds, made safe: {"presets": [clean presets], "skipped": entries that were not presets, "fixed": presets whose way, wait
+    """What a .snappresets file holds, made safe: {"presets": [clean presets], "skipped": entries that were not presets, "fixed": presets whose way, wait
     or destination was not understood and was replaced by the usual one}. The file is not trusted: too big, not UTF-8, not JSON, not ours, or from a newer
     version raises FileError; anything wrong inside it is dropped or replaced by a safe value, never used as it is."""
     if len(data) > MAX_FILE_BYTES:
@@ -114,14 +116,14 @@ def read_file(data: bytes) -> dict:
     try:
         doc = json.loads(data.decode("utf-8-sig"))
     except Exception:  # (not UTF-8, not JSON, nested too deep ...: all the same to the person)
-        raise FileError("That is not a Sidenote preset file.") from None
-    if not isinstance(doc, dict) or doc.get("format") != FILE_KIND:
-        raise FileError("That is not a Sidenote preset file.")
+        raise FileError("That is not a Snapjot preset file.") from None
+    if not isinstance(doc, dict) or doc.get("format") not in _FILE_KINDS:
+        raise FileError("That is not a Snapjot preset file.")
     version = doc.get("version")
     if not isinstance(version, int) or isinstance(version, bool) or version < 1:
-        raise FileError("That is not a Sidenote preset file.")
+        raise FileError("That is not a Snapjot preset file.")
     if version > FILE_VERSION:
-        raise FileError("That file was made by a newer Sidenote. Update Sidenote to read it.")
+        raise FileError("That file was made by a newer Snapjot. Update Snapjot to read it.")
     raw = doc.get("presets")
     if not isinstance(raw, list):
         raise FileError("That file has no presets in it.")
@@ -155,7 +157,7 @@ def _free_name(name: str, used: set) -> str:
 def merge(existing: List[dict], incoming: List[dict], taken=(), limit: int = MAX_PRESETS) -> dict:
     """What adding `incoming` presets to the `existing` ones does (nothing is changed here): {"added": the presets to add, "renamed": [(old, new)],
     "dropped": [(name, hotkey, why)] hotkeys that were left off, "left_out": how many did not fit in `limit`}. A name already used is made "Name 2".
-    A hotkey that Sidenote cannot use, or that an action in `taken` or a preset already has, is left off (the preset is still added)."""
+    A hotkey that Snapjot cannot use, or that an action in `taken` or a preset already has, is left off (the preset is still added)."""
     import hotkeys
 
     used = {p["name"].lower() for p in existing}
@@ -176,10 +178,10 @@ def merge(existing: List[dict], incoming: List[dict], taken=(), limit: int = MAX
             try:
                 hotkeys.parse(spec)
             except ValueError:
-                why = "it is not a combination Sidenote can use"
+                why = "it is not a combination Snapjot can use"
             else:
                 if any(hotkeys.same(spec, t) for t in taken):
-                    why = "an action of Sidenote already uses it"
+                    why = "an action of Snapjot already uses it"
                 elif any(hotkeys.same(spec, k) for k in keys):
                     why = "another preset already uses it"
             if why:
@@ -202,8 +204,8 @@ def describe_merge(result: dict, skipped: int = 0, fixed: int = 0, limit: int = 
     """The plain sentences that say what an import will do (shown before anything is added)."""
     added = result["added"]
     lines = [f"{len(added)} preset(s) will be added: " + ", ".join(p["name"] for p in added[:8]) + (f" and {len(added) - 8} more." if len(added) > 8 else ".")] if added else []
-    # a hotkey is a shortcut for every program while Sidenote runs: each kept one is named before anything is added
-    lines += [f"“{p['name']}” takes the hotkey {printable(p['hotkey'])} (it works in every program while Sidenote runs)." for p in added if p.get("hotkey")]
+    # a hotkey is a shortcut for every program while Snapjot runs: each kept one is named before anything is added
+    lines += [f"“{p['name']}” takes the hotkey {printable(p['hotkey'])} (it works in every program while Snapjot runs)." for p in added if p.get("hotkey")]
     lines += [f"“{old}” is added as “{new}”, because that name is taken." for old, new in result["renamed"][:5]]
     if len(result["renamed"]) > 5:
         lines.append(f"{len(result['renamed']) - 5} more were renamed the same way.")
@@ -216,5 +218,5 @@ def describe_merge(result: dict, skipped: int = 0, fixed: int = 0, limit: int = 
     if skipped:
         lines.append("1 entry in the file was not a preset and was left out." if skipped == 1 else f"{skipped} entries in the file were not presets and were left out.")
     if fixed:
-        lines.append(f"{fixed} preset(s) used a way or setting this Sidenote does not know; the usual one is used instead.")
+        lines.append(f"{fixed} preset(s) used a way or setting this Snapjot does not know; the usual one is used instead.")
     return "\n".join(lines)

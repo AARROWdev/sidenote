@@ -48,6 +48,9 @@ INTERNAL = {  # low level: reached only through a gated or sealing caller (check
     ("store.py", "restrict_to_this_user"): {"subprocess.run"},
     ("store.py", "_other_principals"): {"subprocess.run"},  # lists the ACL of a library folder (reads only: nothing is written)
     ("store.py", "_this_account_sid"): {"subprocess.run"},  # asks Windows (whoami) which account is signed in: nothing is written  # runs icacls to give a library folder to this user only: no picture is written
+    ("handoff.py", "queue_open"): {"open(w)", "json.dump", "os.replace"},  # a request to open a file: its path as text, written beside and moved into place (no picture)
+    ("store.py", "move_old_folder"): {"os.rename"},  # the data folder from before the rename takes the new name, in one rename: nothing is written or drawn
+    ("store.py", "_finish_move"): {"os.replace"},  # after that move, the old log takes the new name (sidenote.log -> snapjot.log): text, no picture
     ("app.py", "start_controller"): {"os.replace"},  # moves a damaged settings.json aside (settings.broken.json): text, no picture
     ("export.py", "export_guide"): {"os.rename"},  # the finished guide folder takes its name; written after _gate (checked below)
     ("export.py", "copy_text"): {"QMimeData(...)", "setData(<mime type>)", "setMimeData"},  # text only (read from a picture): no pixels
@@ -65,14 +68,14 @@ INTERNAL = {  # low level: reached only through a gated or sealing caller (check
     ("editor.py", "Editor.office_sender"): {"officecom.send_in_background"},  # the one caller: Editor.send_to_office hands it a file Editor._temp_file made through export.save_image (checked below)
     ("officecom.py", "send_in_background"): {"shutil.copyfile"},  # a private copy (same bytes, plain name) of the file Editor._temp_file made through export.save_image (gated), for the program to read
     ("pdfrender.py", "_page"): {"open(wb)"},  # an empty file in a private temp folder that Windows draws one page of a PDF into: read back into memory, the folder deleted (the library keeps the picture through store.save)
-    ("sidenote.py", "_keep_a_log.hook"): "a text log of errors, no pixels",
-    ("sidenote.py", "_keep_a_log"): "a text log of errors, no pixels",
+    ("snapjot.py", "_keep_a_log.hook"): "a text log of errors, no pixels",
+    ("snapjot.py", "_keep_a_log"): "a text log of errors, no pixels",
     ("make_icon.py", "main"): "a developer tool for the program's own icon, not shipped",
     ("selftest.py", "smoke"): "writes made-up pictures into a temp folder of its own, in the packed self test",
     ("selftest.py", "run"): "the self test's own evidence files",
     ("selftest.py", "run.scrolling"): "a label's pixmap in a test window",
     ("selftest.py", "_scroll_failure"): {"save"},  # only inside Windows Sandbox (the self test refuses to run elsewhere): the made-up test pictures and a grab of the test's own window, into the evidence folder, when the scrolling check fails
-    ("pdfrender.py", "_render"): {"subprocess.Popen"},  # starts this program's own short-lived helper (sidenote --render-pdf), which has Windows draw the pages of one printed PDF as PNG files in a private sidenote-pdf-* temp folder (removed by the parent when it is done, and swept at the next start when the program ended first); the pages become captures only through store.save, in the parent
+    ("pdfrender.py", "_render"): {"subprocess.Popen"},  # starts this program's own short-lived helper (snapjot --render-pdf), which has Windows draw the pages of one printed PDF as PNG files in a private snapjot-pdf-* temp folder (removed by the parent when it is done, and swept at the next start when the program ended first); the pages become captures only through store.save, in the parent
     ("pdfrender.py", "child_main.say"): {"write"},  # the helper's one line of progress on its own stdout (text, no picture)
     ("selftest.py", "run.red_backdrop"): {"subprocess.Popen"},  # starts the second copy of the program that shows the red window to record (nothing is written by it)
 }
@@ -207,7 +210,7 @@ def test_the_project_and_backup_files_go_through_the_gate_and_the_library_save()
 
 def test_the_low_level_writers_are_only_reached_from_where_they_are_gated():
     for rel, low, allowed in (("store.py", "_save_image", {"save", "write_clip_thumb"}),
-                              ("store.py", "_atomic_write", {"save", "save_settings", "update_meta", "save_styles", "set_library_location", "save_clip_meta"}),  # (update_meta: tags and title in doc.json only, never a picture)
+                              ("store.py", "_atomic_write", {"save", "save_settings", "update_meta", "save_styles", "set_library_location", "save_clip_meta", "_repoint"}),  # (update_meta: tags and title in doc.json only, never a picture; _repoint: paths in settings.json and library_location.json after the move from the old data folder)
                               ("export.py", "_write_atomic", {"_write_guide", "export_markdown", "write_gif"})):
         tree = ast.parse(open(os.path.join(ROOT, rel), encoding="utf-8").read())
         callers = set()

@@ -1,6 +1,6 @@
 """Every file in the built program is matched to the component it comes from and to the license texts that ship with it.
 
-Run after a build (build.ps1 does): `python tests/check_licenses.py build\\dist\\Sidenote` checks that every executable, DLL and
+Run after a build (build.ps1 does): `python tests/check_licenses.py build\\dist\\Snapjot` checks that every executable, DLL and
 module in the folder is in the table below, and that each license file named here is in the program's LICENSES folder. It can also
 write THIRD-PARTY-NOTICES.md from the same table (`--write`), so the notices and the check cannot drift apart."""
 import fnmatch
@@ -11,7 +11,7 @@ MS = ("Microsoft Visual C++ runtime and Windows API stubs", "Microsoft; redistri
       [], "Microsoft Corporation")
 # (file name pattern relative to the program folder, component, license, texts, copyright notice)
 TABLE = [
-    ("Sidenote.exe", "Sidenote program and the PyInstaller bootloader", "GPL-2.0-or-later with the PyInstaller bootloader exception",
+    ("Snapjot.exe", "Snapjot program and the PyInstaller bootloader", "GPL-2.0-or-later with the PyInstaller bootloader exception",
      ["PyInstaller-COPYING.txt"], "Copyright (c) 2013-2026, PyInstaller Development Team"),
     ("_internal/VCRUNTIME140*.dll", *MS), ("_internal/MSVCP140*.dll", *MS), ("_internal/ucrtbase.dll", *MS),
     ("_internal/api-ms-win-*.dll", *MS),
@@ -57,9 +57,9 @@ TABLE = [
     ("_internal/Qt6PrintSupport.dll", "Qt 6 PrintSupport", "LGPL-3.0-only", ["LGPL-3.0-only.txt", "Qt-LGPL-3.0-qtbase.txt"], "Copyright (C) The Qt Company Ltd. and other contributors"),
     ("_internal/fonts/**", "Inter typeface", "SIL Open Font License 1.1", ["Inter-OFL-LICENSE.txt"], "Copyright 2016 The Inter Project Authors"),
     ("_internal/base_library.zip", "Python standard library", "PSF-2.0", ["PSF-2.0.txt"], "Copyright (c) 2001-2026 Python Software Foundation"),
-    ("_internal/**/*.pyc", "Python standard library and program modules", "PSF-2.0; Sidenote (MIT)", ["PSF-2.0.txt"], "Copyright (c) 2001-2026 Python Software Foundation"),
+    ("_internal/**/*.pyc", "Python standard library and program modules", "PSF-2.0; Snapjot (MIT)", ["PSF-2.0.txt"], "Copyright (c) 2001-2026 Python Software Foundation"),
 ]
-# Qt's software OpenGL fallback (Mesa llvmpipe): not shipped, since Sidenote does not use it. A build that contains it fails the check.
+# Qt's software OpenGL fallback (Mesa llvmpipe): not shipped, since Snapjot does not use it. A build that contains it fails the check.
 FORBIDDEN = "opengl32sw.dll"
 NOTICE_FILES = ["LICENSE", "README.md", "THIRD-PARTY-NOTICES.md"]
 
@@ -96,8 +96,8 @@ def check(folder: str, licenses_dir: str) -> list:
 
 
 def notices() -> str:
-    lines = ["# Third-party software in Sidenote", "",
-             "Sidenote itself is MIT-licensed (see `LICENSE`). The Windows program bundles the software below. Each one keeps its own license.",
+    lines = ["# Third-party software in Snapjot", "",
+             "Snapjot itself is MIT-licensed (see `LICENSE`). The Windows program bundles the software below. Each one keeps its own license.",
              "The full text of every license named here is in the `LICENSES` folder, beside the program (copied by the build).", "",
              "| Files in the program | Component | License | Texts in `LICENSES` | Copyright notice |", "|---|---|---|---|---|"]
     for pat, component, lic, texts, copy in TABLE:

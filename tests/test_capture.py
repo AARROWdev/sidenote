@@ -251,7 +251,7 @@ def test_only_open_menus_of_other_programs_on_the_desktop_are_found():
         _top(3, (100, 100, 200, 300), cls="SysShadow"),     # a drop shadow is another class
         _top(4, (50, 50, 80, 80), cls="Notepad"),           # a window that is not a menu
         _top(5, (400, 400, 100, 100), visible=False),       # a menu that is not showing
-        _top(6, (400, 400, 100, 100), pid=77),              # one of Sidenote's own
+        _top(6, (400, 400, 100, 100), pid=77),              # one of Snapjot's own
         _top(7, (400, 400, 0, 40)),                         # nothing to take
         _top(8, (400, 400, 40, 0)),
         _top(9, (5000, 5000, 100, 100)),                    # off every screen

@@ -141,7 +141,7 @@ class WhenDialog(QDialog):
         self.now = now
         self.setWindowTitle("Capture at a set time")
         lay = QVBoxLayout(self)
-        lay.addWidget(QLabel(safetext.plain("When should Sidenote take the picture? It must be running, and the computer awake, at that time.")))
+        lay.addWidget(QLabel(safetext.plain("When should Snapjot take the picture? It must be running, and the computer awake, at that time.")))
         self.by_clock = QRadioButton("At a time of day")
         self.by_date = QRadioButton("On a date and time")
         self.by_clock.setChecked(True)
@@ -384,7 +384,7 @@ class ScheduledJob(_Job):
     def start(self):
         self.ctl.timed = self
         self._show_bar("Cancel")
-        self.ctl.set_tray_tip("Sidenote: capturing at " + self.text)
+        self.ctl.set_tray_tip("Snapjot: capturing at " + self.text)
         self.timer.start()
 
     def tick(self):
@@ -479,13 +479,13 @@ class IntervalJob(_Job):
         """False (and the person told) when the drive has too little room."""
         ctl = self.ctl
         if ctl._disk_free(self._folder()) < MIN_FREE_TO_START:
-            safetext.plain_message(None, QMessageBox.Warning, "Sidenote", "There is not enough free space on the drive the captures are kept on (at least 300 MB are needed). Free some space first.")
+            safetext.plain_message(None, QMessageBox.Warning, "Snapjot", "There is not enough free space on the drive the captures are kept on (at least 300 MB are needed). Free some space first.")
             return False
         ctl.timed = self
         self.gone = ctl.hide_own_windows()
         self.started = self.next = ctl._clock()
         self._show_bar("Stop")
-        ctl.set_tray_tip("Sidenote: time-lapse running")
+        ctl.set_tray_tip("Snapjot: time-lapse running")
         ctl.after_hidden(self._begin)
         return True
 
@@ -540,7 +540,7 @@ class IntervalJob(_Job):
         self.next = now + self.seconds if self.next + self.seconds <= now else self.next + self.seconds  # (behind after a sleep: a whole gap, not a burst)
         if self.bar is not None:
             self.bar.say(self.bar_title(), self.bar_detail(now))
-        ctl.set_tray_tip(f"Sidenote: time-lapse, {len(self.ids)} picture(s)")
+        ctl.set_tray_tip(f"Snapjot: time-lapse, {len(self.ids)} picture(s)")
         if len(self.ids) >= (self.count or MAX_PICTURES):
             self._end("")
 

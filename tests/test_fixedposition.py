@@ -31,7 +31,7 @@ def test_the_fixed_rectangle_needs_both_a_size_and_a_place():
 
 
 def test_the_place_is_kept_and_a_wrong_one_is_replaced_by_the_default_on_load(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     assert store.DEFAULT_SETTINGS["fixed_capture_position"] == ""  # (nothing changes until it is set)
     assert store.load_settings()["fixed_capture_position"] == ""
     store.save_settings({**store.DEFAULT_SETTINGS, "fixed_capture_position": "-30,40", "fixed_capture_size": "640x480"})
@@ -47,7 +47,7 @@ def test_the_place_is_kept_and_a_wrong_one_is_replaced_by_the_default_on_load(tm
 def quiet(monkeypatch, tmp_path):
     import hotkeys
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -265,7 +265,7 @@ def test_with_the_real_window_choose_on_screen_steps_aside_and_the_same_window_c
     assert len(stage) == 3 and ctl.settings["fixed_capture_size"] == "400x300" and ctl.settings["fixed_capture_position"] == "120,80" and ctl.settings["delay_seconds"] == 7
 
 
-def test_the_windows_of_sidenote_are_out_of_the_way_while_choosing_and_come_back(monkeypatch):
+def test_the_windows_of_snapjot_are_out_of_the_way_while_choosing_and_come_back(monkeypatch):
     ctl = controller(monkeypatch)
     ctl.show_library()
     assert ctl.shell.isVisible()

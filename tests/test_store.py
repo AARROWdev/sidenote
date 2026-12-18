@@ -10,7 +10,7 @@ from document import Document, Item
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     return tmp_path / "home"
 
 
@@ -291,13 +291,16 @@ def test_an_id_with_a_trailing_newline_is_not_an_id():
 
 
 def test_the_data_folder_can_be_overridden_and_the_real_one_is_refused_under_pytest(monkeypatch, tmp_path):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "a"))
-    monkeypatch.setenv("SIDENOTE_HOME", str(tmp_path / "b"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "a"))
+    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "b"))
+    monkeypatch.setenv("SIDENOTE_HOME", str(tmp_path / "c"))
     assert store.home() == str(tmp_path / "a")  # the new name wins
+    monkeypatch.delenv("SNAPJOT_DATA")
+    assert store.home() == str(tmp_path / "b")  # the names from before the rename still work
     monkeypatch.delenv("SIDENOTE_DATA")
-    assert store.home() == str(tmp_path / "b")  # the old name still works
+    assert store.home() == str(tmp_path / "c")
     monkeypatch.delenv("SIDENOTE_HOME")
-    with pytest.raises(RuntimeError, match="real Sidenote folder"):
+    with pytest.raises(RuntimeError, match="real Snapjot folder"):
         store.home()
     with pytest.raises(RuntimeError):
         store.save(__import__("document").Document(__import__("conftest").noise_image(8, 8)))  # nothing is written anywhere

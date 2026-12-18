@@ -248,7 +248,7 @@ class MouseHook:
         self._ready.clear()
         self._handle = None
         self.events = 0
-        self._thread = threading.Thread(target=self._run, daemon=True, name="sidenote-mouse-hook")
+        self._thread = threading.Thread(target=self._run, daemon=True, name="snapjot-mouse-hook")
         self._thread.start()
         self._ready.wait(5)
         if self._handle is None:

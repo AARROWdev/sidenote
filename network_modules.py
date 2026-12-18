@@ -1,4 +1,4 @@
-"""The one list of what could reach the network. Sidenote uses none of it: the tests refuse any import of it, the whole program is
+"""The one list of what could reach the network. Snapjot uses none of it: the tests refuse any import of it, the whole program is
 run with it unimportable, the packed program is built without it and the packed program is asked whether any got loaded."""
 
 # Python's own network and async libraries, and the common third-party ones (names as imported)

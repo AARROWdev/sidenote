@@ -6,14 +6,15 @@ import sys
 os.environ["QT_QPA_PLATFORM"] = "offscreen"
 import tempfile
 
-# Nothing a test does may reach the person's real captures (%LOCALAPPDATA%\Sidenote): from the first import on, the data folder is a
+# Nothing a test does may reach the person's real captures (%LOCALAPPDATA%\Snapjot): from the first import on, the data folder is a
 # temporary one, each test gets a fresh one of its own below, and store.home() refuses the real folder under pytest.
-os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-pytest-")
-os.environ.pop("SIDENOTE_HOME", None)
+os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-pytest-")
+for _old in ("SIDENOTE_DATA", "SIDENOTE_HOME"):  # (the names from before the rename also override the folder: none may come from the shell)
+    os.environ.pop(_old, None)
 import atexit
 import shutil
 
-_RUN_DATA = os.environ["SIDENOTE_DATA"]
+_RUN_DATA = os.environ["SNAPJOT_DATA"]
 atexit.register(shutil.rmtree, _RUN_DATA, True)  # (a run leaves nothing behind in %TEMP%)
 
 
@@ -31,7 +32,8 @@ from PySide6.QtWidgets import QApplication
 
 @pytest.fixture(autouse=True)
 def _own_data_folder(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "sidenote-data"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "snapjot-data"))
+    monkeypatch.delenv("SIDENOTE_DATA", raising=False)
     monkeypatch.delenv("SIDENOTE_HOME", raising=False)
 
 
@@ -67,7 +69,7 @@ def _no_look_left_behind():
 @pytest.fixture(autouse=True)
 def _no_editor_left_open():
     """An Editor a test left open (dirty, with its 1.5 s autosave timer running) would save its capture into whatever data folder the NEXT test is using
-    (store.home() reads SIDENOTE_DATA when it is called). After every test every live Editor is closed (see close_live_editors)."""
+    (store.home() reads SNAPJOT_DATA when it is called). After every test every live Editor is closed (see close_live_editors)."""
     yield
     close_live_editors()
 
@@ -212,7 +214,7 @@ def _no_com_object_outlives_a_test():
 @pytest.fixture(autouse=True)
 def _no_window_outlives_a_test():
     """A window one test left open (an editor, a dialog) is hidden when it ends: the next test must not find it on the screen, where a click or a
-    picture would meet it (step capture treats every open window of Sidenote's as its own). Hidden, not closed: closing would ask questions."""
+    picture would meet it (step capture treats every open window of Snapjot's as its own). Hidden, not closed: closing would ask questions."""
     yield
     for w in QApplication.topLevelWidgets():
         try:

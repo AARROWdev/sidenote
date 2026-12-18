@@ -15,7 +15,7 @@ def specimen() -> QWidget:
     header.setObjectName("bbHeader")
     hl = QHBoxLayout(header)
     hl.setContentsMargins(16, 10, 16, 10)
-    hl.addWidget(QLabel("Sidenote"))
+    hl.addWidget(QLabel("Snapjot"))
     outer.addWidget(header)
     body = QHBoxLayout()
     body.setSpacing(0)

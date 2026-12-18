@@ -75,7 +75,7 @@ def test_a_partial_copy_from_the_text_dialog_is_cleared_by_a_redaction_of_its_ar
     from conftest import noise_image
     from document import Document
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     d = Document(noise_image(120, 80, seed=27))
     d.id = "5ca1ab1e0007"
     store.save(d)

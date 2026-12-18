@@ -1,4 +1,4 @@
-"""The document model of Sidenote: one captured picture plus what is drawn on it.
+"""The document model of Snapjot: one captured picture plus what is drawn on it.
 
 Everything is in picture pixels. The picture (`base`) is the only thing that carries pixels from the screen; the
 annotations are plain numbers and text. Redaction changes `base` itself (see `redact`), so what was blacked out or

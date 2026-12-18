@@ -19,7 +19,7 @@ from document import Item
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -780,7 +780,7 @@ def test_quitting_stops_when_an_editor_refuses_to_close(monkeypatch):
     assert exited == [] and ed.isVisible()
 
 
-def test_a_fault_while_keeping_a_scrolled_capture_does_not_leave_sidenote_busy(monkeypatch):
+def test_a_fault_while_keeping_a_scrolled_capture_does_not_leave_snapjot_busy(monkeypatch):
     """only OSError was caught, so any other error left the controller busy and every later capture was ignored."""
     monkeypatch.setattr(store, "save", lambda *a, **k: (_ for _ in ()).throw(MemoryError("too big")))
     doc, err = appmod._new_document(QImage(10, 10, QImage.Format_ARGB32))
@@ -805,7 +805,7 @@ def test_ctrl_z_during_a_drag_puts_the_mark_back_and_nothing_more(monkeypatch):
     assert len(ed.canvas.doc.items) == 2 and ed.canvas.doc.items[1].x == 150
 
 
-def test_a_fault_opening_the_picker_does_not_leave_sidenote_busy(monkeypatch):
+def test_a_fault_opening_the_picker_does_not_leave_snapjot_busy(monkeypatch):
     """only the grab was guarded, so a fault in the window list left every later capture ignored."""
     told = []
     monkeypatch.setattr(safetext, "plain_message", as_static(lambda *a, **k: told.append(a[2]), "warning"))
@@ -817,17 +817,17 @@ def test_a_fault_opening_the_picker_does_not_leave_sidenote_busy(monkeypatch):
 
 
 def test_a_combination_held_for_another_action_is_not_reported_as_another_program(monkeypatch):
-    """moving a combination from one action to another in the dialog asked Windows, which answered for Sidenote itself."""
+    """moving a combination from one action to another in the dialog asked Windows, which answered for Snapjot itself."""
     ctl = make()
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: hotkeys.ERROR_HOTKEY_ALREADY_REGISTERED)
     dlg = appmod.SettingsDialog(store.load_settings(), ctl.hk)
     names = list(dlg.fields)
-    ctl.hk.specs = {"window": "Ctrl+Alt+F8"}  # held by Sidenote for the window action
+    ctl.hk.specs = {"window": "Ctrl+Alt+F8"}  # held by Snapjot for the window action
     held = "Ctrl+Alt+F8"
     dlg.fields[names[0]].setText(held)  # whichever action holds it now, this field may take it
     ok, msg = dlg._check(names[0])
     assert ok, msg
-    dlg.fields[names[0]].setText("Ctrl+Alt+F9")  # a combination nobody in Sidenote holds still asks Windows
+    dlg.fields[names[0]].setText("Ctrl+Alt+F9")  # a combination nobody in Snapjot holds still asks Windows
     assert not dlg._check(names[0])[0]
 
 
@@ -928,17 +928,17 @@ def test_an_unhandled_error_is_written_to_the_log_file(monkeypatch):
     """the packed program has no console, so a traceback used to vanish."""
     import sys
 
-    import sidenote
+    import snapjot
 
     monkeypatch.setattr(sys, "excepthook", sys.excepthook)
     monkeypatch.setattr(sys, "stderr", None)
-    sidenote._keep_a_log()
+    snapjot._keep_a_log()
     try:
         raise ValueError("something broke in a slot")
     except ValueError:
         sys.excepthook(*sys.exc_info())
     print("also a print", file=sys.stderr)
-    log = open(os.path.join(store.home(), "sidenote.log"), encoding="utf-8").read()
+    log = open(os.path.join(store.home(), "snapjot.log"), encoding="utf-8").read()
     assert "something broke in a slot" in log and "also a print" in log
 
 
@@ -1559,11 +1559,11 @@ def test_open_project_file_makes_a_new_capture_and_save_project_writes_one(tmp_p
     d, _ = appmod._new_document(noise_image(50, 40, seed=7), "", "mine")
     d.add(Item("box", x=2, y=2, x2=20, y2=20))
     store.save(d)
-    p = archive.save_project(d, str(tmp_path / "m.sidenote"))
+    p = archive.save_project(d, str(tmp_path / "m.snapjot"))
     assert ctl.open_project(p) is None  # (no window: the settings say so)
     ids = {e["id"] for e in store.entries()}
     assert len(ids) == 2 and d.id in ids  # the original stays, the opened one is new
-    bad = tmp_path / "bad.sidenote"
+    bad = tmp_path / "bad.snapjot"
     bad.write_bytes(b"nope")
     told = []
     import PySide6.QtWidgets as qw
@@ -1721,7 +1721,7 @@ def test_dropping_a_project_file_on_the_library_opens_it(tmp_path):
     ctl = make()
     ctl.settings["open_editor_after_capture"] = False
     d, _ = appmod._new_document(noise_image(30, 30, seed=4), "", "p")
-    p = archive.save_project(d, str(tmp_path / "p.sidenote"))
+    p = archive.save_project(d, str(tmp_path / "p.snapjot"))
     ctl.library_window = None
     lib = appmod.Library(ctl)
     lib.import_dropped([p])
@@ -2113,7 +2113,7 @@ def test_the_sentence_for_captures_that_could_not_be_kept_names_what_is_being_ma
     from document import Document
     from editor import Editor
 
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     e = Editor(Document(noise_image(100, 80, seed=2)), settings=dict(store.DEFAULT_SETTINGS, save_folder=str(tmp_path)))
     e._dirty = True
     e.save_library = lambda: False
@@ -2466,12 +2466,12 @@ def test_a_refused_library_folder_keeps_its_permissions(tmp_path):
         pytest.skip("Windows permissions")
     ctl = make()
     appmod._new_document(noise_image(30, 30, seed=3), "", "A")
-    other = tmp_path / "Sidenote library" / "aaaaaaaaaaaa"
+    other = tmp_path / "Snapjot library" / "aaaaaaaaaaaa"
     other.mkdir(parents=True)
     (other / "doc.json").write_text("{}")
-    subprocess.run([store._system32("icacls.exe"), str(tmp_path / "Sidenote library"), "/grant", "*S-1-1-0:(OI)(CI)R"],
+    subprocess.run([store._system32("icacls.exe"), str(tmp_path / "Snapjot library"), "/grant", "*S-1-1-0:(OI)(CI)R"],
                    capture_output=True, check=True)
     msg = ctl.move_library(str(tmp_path))
     assert "already holds captures" in msg or "cannot" in msg
-    listing = subprocess.run([store._system32("icacls.exe"), str(tmp_path / "Sidenote library")], capture_output=True, text=True).stdout
+    listing = subprocess.run([store._system32("icacls.exe"), str(tmp_path / "Snapjot library")], capture_output=True, text=True).stdout
     assert "Everyone" in listing, "the refused folder's permissions were rewritten"

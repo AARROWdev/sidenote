@@ -1,6 +1,6 @@
 """Drawing on the screen while it is recorded: a see-through window over the recorded area that takes the pen, and a small palette to choose the
 tool and the color. The marks live in liveeffects.Ink, in screen pixels; the recorder paints them into every picture itself, and these windows
-(Sidenote's own, so kept out of the recording like all of them) only show them to the person drawing.
+(Snapjot's own, so kept out of the recording like all of them) only show them to the person drawing.
 
 Drawing is a mode: it is switched on from the recording bar, Esc (or the bar's button) ends it, and ending it clears the marks.
 """

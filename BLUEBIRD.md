@@ -1,6 +1,6 @@
 # Bluebird
 
-Bluebird is the look of Sidenote's friendly windows: big targets, soft corners, one clear thing to press. `bluebird_style.py` is the reusable standard, built the way `suite_style.py` is for the Native look. The Native look is unchanged; a window opts in with one call, `bluebird_style.apply(window)`, and everything inside it (including the lists its dropdowns open) turns Bluebird. Nothing else in the program is touched.
+Bluebird is the look of Snapjot's friendly windows: big targets, soft corners, one clear thing to press. `bluebird_style.py` is the reusable standard, built the way `suite_style.py` is for the Native look. The Native look is unchanged; a window opts in with one call, `bluebird_style.apply(window)`, and everything inside it (including the lists its dropdowns open) turns Bluebird. Nothing else in the program is touched.
 
 Since the look (Settings > Look, `skin.py`) the capture window wears the dusk colors: `bluebird_style.set_palette(palette_from_theme(theme))` swaps the seven colors for the chosen preset's (blue = the button color, navy = the letters, sky = the glass of the rail and footer, orange = the accent of the big button, teal = the good color, gray = the line) and `apply(window)` restyles. The shapes, sizes and places do not change. With no palette set, the seven colors below are exactly what the standard says (the tests hold both).
 

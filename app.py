@@ -1,4 +1,4 @@
-"""Sidenote itself: the tray icon, the hotkeys, the capture flow, the library, the guide builder and the settings."""
+"""Snapjot itself: the tray icon, the hotkeys, the capture flow, the library, the guide builder and the settings."""
 from __future__ import annotations
 
 import os
@@ -48,7 +48,7 @@ from scrolling import FollowRun, GridRun, ScrollRun, StitchError
 from safetext import plain
 import safetext
 
-APP_NAME = "Sidenote"
+APP_NAME = "Snapjot"
 SCROLL_MODES = ("scroll", "hscroll", "panorama", "scroll2d")
 SHAPE_MODES = ("multiarea", "freehand")  # the pictures made of parts of the screen with the rest transparent
 RECORD_MODES = ("record", "recordwin", "recordcam")  # the ways of recording a part of the screen (the same key that starts one stops it)
@@ -167,7 +167,7 @@ class SettingsDialog(QDialog):
 
     def __init__(self, settings: dict, hk: "hotkeys.Hotkeys", parent=None):
         super().__init__(parent)
-        self.setWindowTitle("Sidenote settings")
+        self.setWindowTitle("Snapjot settings")
         self.settings = settings
         self.hk = hk
         self.fields = {}
@@ -269,7 +269,7 @@ class SettingsDialog(QDialog):
         fl.addWidget(self.folder, 1)
         fl.addWidget(pick)
         form.addRow("Save pictures in", fr)
-        self.printed_box = QCheckBox("Capture what a program prints: print to “Microsoft Print to PDF”, save the PDF in the folder below, and Sidenote makes a capture of each page")
+        self.printed_box = QCheckBox("Capture what a program prints: print to “Microsoft Print to PDF”, save the PDF in the folder below, and Snapjot makes a capture of each page")
         self.printed_box.setChecked(bool(settings.get("watch_printed", False)))
         form.addRow(self.printed_box)
         self.printed = QLineEdit(settings.get("printed_folder", ""))
@@ -283,7 +283,7 @@ class SettingsDialog(QDialog):
         pl.addWidget(self.printed, 1)
         pl.addWidget(pick_printed)
         form.addRow("Folder for printed PDFs", pr)
-        where = QLabel(safetext.plain("Captures stay on this computer, in " + store.home() + ". Sidenote never connects to the internet."))
+        where = QLabel(safetext.plain("Captures stay on this computer, in " + store.home() + ". Snapjot never connects to the internet."))
         where.setObjectName("note")  # (a glass panel under it: the corner glow can be behind the end of this line)
         form.addRow(where)
         self.buttons = QDialogButtonBox(QDialogButtonBox.Ok | QDialogButtonBox.Cancel)
@@ -329,7 +329,7 @@ class SettingsDialog(QDialog):
         if self._unchanged(name):
             return True, ""
         text = self.fields[name].text()
-        # a combination Sidenote holds for any of its actions is not "another program" (moving or swapping them is fine; two fields
+        # a combination Snapjot holds for any of its actions is not "another program" (moving or swapping them is fine; two fields
         # with the same text are refused by _sync_ok)
         held = next((s for s in self.hk.specs.values() if s and hotkeys.same(text, s)), None)
         return hotkeys.check(text, own=held)
@@ -368,7 +368,7 @@ class SettingsDialog(QDialog):
             return
         where = self.printed.text().strip()
         if where and self.printed_box.isChecked() and (not os.path.isabs(where) or store.is_network(where) or store.has_link(where)):  # (only when watching is on: a folder left in the box is not in the way of saving the rest)
-            safetext.plain_message(self, QMessageBox.Warning, APP_NAME, "The folder for printed PDFs must be a folder on this computer (Sidenote does not watch folders on other computers).")
+            safetext.plain_message(self, QMessageBox.Warning, APP_NAME, "The folder for printed PDFs must be a folder on this computer (Snapjot does not watch folders on other computers).")
             return
         place = self.fixed_at.text().strip()
         if place and store.parse_position(place) is None:
@@ -519,7 +519,7 @@ class Library(QMainWindow):
     def __init__(self, ctl: "Controller"):
         super().__init__()
         self.ctl = ctl
-        self.setWindowTitle("Sidenote: captures")
+        self.setWindowTitle("Snapjot: captures")
         self.setAcceptDrops(True)
         QShortcut(QKeySequence.Paste, self, activated=self.paste_picture, context=Qt.WindowShortcut)
         self.resize(900, 640)
@@ -592,10 +592,10 @@ class Library(QMainWindow):
 
     def import_dropped(self, paths):
         """Pictures and project files from a dialog or a drop: each one opened the way it should be."""
-        projects = [p for p in paths if p.lower().endswith(".sidenote")]
+        projects = [p for p in paths if archive.is_project_file(p)]
         if len(projects) > self.ctl.MANY_FILES and safetext.plain_message(self, QMessageBox.Question, APP_NAME, f"Open {len(projects)} project files? Each one opens in its own window.", QMessageBox.Yes | QMessageBox.No, QMessageBox.No) != QMessageBox.Yes:
             projects = []
-            paths = [p for p in paths if not p.lower().endswith(".sidenote")]
+            paths = [p for p in paths if not archive.is_project_file(p)]
         for p in projects:
             self.ctl.open_project(p)
         rest = [p for p in paths if p not in projects]
@@ -617,7 +617,7 @@ class Library(QMainWindow):
     def back_up(self):
         import time
 
-        name = "Sidenote backup " + time.strftime("%Y-%m-%d") + ".zip"
+        name = "Snapjot backup " + time.strftime("%Y-%m-%d") + ".zip"
         path, _ = QFileDialog.getSaveFileName(self, "Back up the library", os.path.join(self.ctl.default_folder(), name), "Backup (*.zip)")
         if path:
             if not path.lower().endswith(".zip"):
@@ -951,7 +951,7 @@ def _new_document(img: QImage, app: str = "", title: str = "", effects=(), join_
 
 def start_controller(**kw) -> "Controller":
     """The controller, however damaged the saved settings are: if it cannot start with them, they are moved aside (kept, as
-    settings.broken.json) and it starts with the defaults, so one bad file never stops Sidenote from opening at every launch."""
+    settings.broken.json) and it starts with the defaults, so one bad file never stops Snapjot from opening at every launch."""
     try:
         return Controller(**kw)
     except Exception as first:
@@ -968,7 +968,7 @@ def start_controller(**kw) -> "Controller":
             except OSError:
                 pass
             raise first
-        c.notices.append("Your saved settings could not be used, so Sidenote started with the defaults. The old file was kept as settings.broken.json.")
+        c.notices.append("Your saved settings could not be used, so Snapjot started with the defaults. The old file was kept as settings.broken.json.")
         return c
 
 
@@ -984,7 +984,7 @@ class _Canceled(Exception):
     """The person pressed Cancel on a progress box."""
 
 
-MENU_MIN_WAIT = 3  # seconds a menu capture started from Sidenote's own windows or the tray waits at least (the click closes the menu, and it is opened again)
+MENU_MIN_WAIT = 3  # seconds a menu capture started from Snapjot's own windows or the tray waits at least (the click closes the menu, and it is opened again)
 
 
 def _cut_sentences(text: str, limit: int) -> str:
@@ -1044,6 +1044,8 @@ class Controller:
             import scanner
             sweep_temp(prefix=scanner.PREFIX, max_age_days=1)  # the private folders of a scan that a crash left behind
             sweep_temp(prefix=pdfrender.PREFIX, max_age_days=10 / 1440)  # pages of a printed PDF that the helper left when the program ended while it drew (not the ones of a drawing that may be going on)
+            for old_prefix, days in (("sidenote-open-", 1.0), ("sidenote-scan-", 1.0), ("sidenote-pdf-", 10 / 1440)):  # the same, left by the program before it was renamed
+                sweep_temp(prefix=old_prefix, max_age_days=days)
             try:
                 store.sweep_unlisted_clips()  # the video and preview of a recording a power cut or a kill left unfinished
             except Exception:
@@ -1076,7 +1078,7 @@ class Controller:
         self.problems: List[str] = []
         self.notices: List[str] = []
         self.library: Optional[Library] = None  # the grid page of the Editor window
-        self.shell: Optional[EditorShell] = None  # the Sidenote Editor window: the grid, and the open captures one at a time
+        self.shell: Optional[EditorShell] = None  # the Snapjot Editor window: the grid, and the open captures one at a time
         self.capture_window = None
         self.tray: Optional[QSystemTrayIcon] = None
         self._busy = False
@@ -1113,7 +1115,7 @@ class Controller:
         the person is told); a combination the person chose is never replaced, only reported."""
         self.problems = []
         self.notices = []
-        self.hk.clear()  # all of Sidenote's own are let go first: moving or swapping combinations between actions is not a clash with itself
+        self.hk.clear()  # all of Snapjot's own are let go first: moving or swapping combinations between actions is not a clash with itself
         defaults = store.DEFAULT_SETTINGS["hotkeys"]
         mine = [(p.get("hotkey", ""), p.get("name", "")) for p in self.settings.get("presets", []) if isinstance(p, dict) and p.get("hotkey")]
         for name, label in self.all_actions():  # (the keys the person chose themselves: an action's own that is not its default, and the presets')
@@ -1132,7 +1134,7 @@ class Controller:
                 fallback = store.FALLBACK_HOTKEYS.get(name)
                 if taken is not None:
                     if fallback and not any(hotkeys.same(k, fallback) for k, _ in mine) and self.hk.set(name, fallback)[0]:
-                        self.notices.append(f"{spec} for “{label}” is the key you gave “{taken}”, so Sidenote uses {fallback} for it instead. You can change it in Settings.")
+                        self.notices.append(f"{spec} for “{label}” is the key you gave “{taken}”, so Snapjot uses {fallback} for it instead. You can change it in Settings.")
                     else:
                         self.problems.append(f"{spec} for “{label}” is the key you gave “{taken}”: choose another key for one of them in Settings.")
                     continue
@@ -1142,7 +1144,7 @@ class Controller:
             fallback = store.FALLBACK_HOTKEYS.get(name)
             if (fallback and hotkeys.same(spec, store.DEFAULT_SETTINGS["hotkeys"][name]) and not hotkeys.same(spec, fallback)
                     and not any(hotkeys.same(k, fallback) for k, _ in mine) and self.hk.set(name, fallback)[0]):  # (never a key the person gave to something else)
-                self.notices.append(f"{spec} for “{label}” is used by another program ({msg}) so Sidenote uses {fallback} instead. You can change it in Settings.")
+                self.notices.append(f"{spec} for “{label}” is used by another program ({msg}) so Snapjot uses {fallback} instead. You can change it in Settings.")
             else:
                 self.problems.append(f"{spec} for “{label}”: {msg}")
 
@@ -1186,7 +1188,7 @@ class Controller:
                     add(page, name, label)
         m.addSeparator()
         m.addAction("Capture window…").triggered.connect(lambda: self.show_capture_window())
-        m.addAction("Sidenote Editor…").triggered.connect(self.show_library)
+        m.addAction("Snapjot Editor…").triggered.connect(self.show_library)
         m.addAction("Recordings…").triggered.connect(lambda: self.show_recordings())
         m.addAction("Settings…").triggered.connect(self.settings_dialog)
         m.addSeparator()
@@ -1220,7 +1222,7 @@ class Controller:
 
     def quit(self):
         """Quits only when every window is gone: each open capture is closed in turn (one that was told to stay does not stop the others from closing; the
-        Editor window is raised for it), so one that could not keep its changes and was told to stay keeps Sidenote running, and
+        Editor window is raised for it), so one that could not keep its changes and was told to stay keeps Snapjot running, and
         so does one that is still asking (a second Quit while its question is open does not get past it). Steps that are being recorded are
         stopped and kept first (they are in the library afterwards), and then it quits."""
         running = self.step_session or self.record_session
@@ -1236,7 +1238,7 @@ class Controller:
             w.raise_()
             w.activateWindow()
             return
-        if self.timed is not None:  # a capture that is waiting, or a time-lapse: stopped (a time-lapse keeps its pictures) with no question, now that Sidenote really quits
+        if self.timed is not None:  # a capture that is waiting, or a time-lapse: stopped (a time-lapse keeps its pictures) with no question, now that Snapjot really quits
             self.timed.cancel(quiet=True)
         self.hk.clear()
         if self.print_watcher is not None:
@@ -1262,7 +1264,7 @@ class Controller:
         return self.library if self.shell is None else None
 
     def _own_window_ids(self) -> set:
-        """The native windows the editors are in (the pictures a capture may choose from never include Sidenote's own windows)."""
+        """The native windows the editors are in (the pictures a capture may choose from never include Snapjot's own windows)."""
         return {int(e.window().winId()) for e in self.editors}
 
     def bring_back(self, windows):
@@ -1292,7 +1294,7 @@ class Controller:
             e.set_tool_icons()  # (the tool buttons' pictures are drawn in the new look's text color)
 
     def change_setting(self, key: str, value):
-        """One setting changed from a window (kept at once; if it cannot be written it applies until Sidenote is closed)."""
+        """One setting changed from a window (kept at once; if it cannot be written it applies until Snapjot is closed)."""
         self.settings[key] = value
         try:
             store.save_settings(self.settings)
@@ -1331,7 +1333,7 @@ class Controller:
         shell.activateWindow()
 
     def _editor_window(self) -> EditorShell:
-        """The Sidenote Editor window (made when it is first needed)."""
+        """The Snapjot Editor window (made when it is first needed)."""
         if self.shell is None:
             if self.library is None:
                 self.library = Library(self)
@@ -1340,7 +1342,7 @@ class Controller:
             import handoff
 
             command, icon = handoff.relaunch_for("--editor")
-            handoff.set_window_properties(int(self.shell.winId()), handoff.EDITOR_APP_ID, command, "Sidenote Editor", icon)  # (the taskbar groups this window under the Editor's own icon)
+            handoff.set_window_properties(int(self.shell.winId()), handoff.EDITOR_APP_ID, command, "Snapjot Editor", icon)  # (the taskbar groups this window under the Editor's own icon)
             self.shell.page_changed.connect(self._page_changed)
         return self.shell
 
@@ -1354,7 +1356,7 @@ class Controller:
         return store.default_folder(self.settings)
 
     # ---- project files, backup, library folder ----
-    PROJECT_FILTER = "Sidenote project (*.sidenote)"
+    PROJECT_FILTER = archive.PROJECT_FILTER
 
     def open_project(self, path: str) -> Optional[Editor]:
         """Opens a project file as a new capture in the library (it never replaces one)."""
@@ -1426,7 +1428,7 @@ class Controller:
                 if store.overlaps(guess, old):
                     return "The new library cannot be inside the current one, or hold it: choose a folder beside it. Nothing was moved."
                 if store.captures_in(guess):
-                    return ("That folder already holds captures (" + guess + "). Sidenote moves the library only into a folder with none, so an "
+                    return ("That folder already holds captures (" + guess + "). Snapjot moves the library only into a folder with none, so an "
                             "old copy can never replace a newer one. Choose an empty folder, or remove those captures first.")
             target, why = store.check_library_folder(parent)
             if target is None:
@@ -1438,7 +1440,7 @@ class Controller:
         if store.overlaps(new_dir, old):  # (the copies would go into the folder the move then deletes)
             return ("The new library cannot be inside the current one, or hold it: choose a folder beside it. Nothing was moved.")
         if store.captures_in(new_dir):
-            return ("That folder already holds captures (" + new_dir + "). Sidenote moves the library only into a folder with none, so an "
+            return ("That folder already holds captures (" + new_dir + "). Snapjot moves the library only into a folder with none, so an "
                     "old copy can never replace a newer one. Choose an empty folder, or remove those captures first.")
         ids = store.captures_in(old)
         levels = store.written_levels()
@@ -1505,7 +1507,7 @@ class Controller:
             try:
                 store.save_settings(self.settings)
             except OSError as e:
-                safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "The settings could not be saved (they apply until Sidenote is closed): " + str(e))
+                safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "The settings could not be saved (they apply until Snapjot is closed): " + str(e))
             self.apply_hotkeys()
             self.apply_print_watch()
             if self.library is not None:
@@ -1519,7 +1521,7 @@ class Controller:
             self.settings_changed()
 
     def choose_area(self) -> Optional[QRect]:
-        """The picker, once, on a fresh picture of the desktop (Sidenote's own windows are out of it): the area the person drags, as a rectangle
+        """The picker, once, on a fresh picture of the desktop (Snapjot's own windows are out of it): the area the person drags, as a rectangle
         of the desktop in pixels, or None when it is canceled or a capture is running."""
         if self._busy:
             return None
@@ -1762,7 +1764,7 @@ class Controller:
         if doc.id not in self.pending_guide:
             self.pending_guide.append(doc.id)
         if ed is not None:
-            ed.status.showMessage(f"Added to the guide: {len(self.pending_guide)} step(s). Click Library, then Make a guide from selected, to write it. (The list is forgotten when Sidenote closes.)", 8000)
+            ed.status.showMessage(f"Added to the guide: {len(self.pending_guide)} step(s). Click Library, then Make a guide from selected, to write it. (The list is forgotten when Snapjot closes.)", 8000)
 
     # ---- the capture flow ----
     def start(self, mode: str, preset: Optional[dict] = None, from_key: bool = False) -> bool:
@@ -1796,10 +1798,10 @@ class Controller:
         self._busy = True
         self._preset = preset  # (a start without one clears what an abandoned capture left)
         # who was in front when the key was pressed (a capture started from the tray or the Library has no such program: the front
-        # window is then the taskbar or Sidenote itself, and tagging the capture with that would be wrong)
+        # window is then the taskbar or Snapjot itself, and tagging the capture with that would be wrong)
         self._source = self._app_name(0) if from_key and mode not in SCROLL_MODES else ""
         delay = 0 if mode in RECORD_MODES else int(preset["delay"] if preset else self.settings.get("delay_seconds", 0))  # (a recording has its own count-down)
-        if (mode == "menu" or (mode == "repeat" and (self.last_capture or {}).get("mode") == "menu")) and not from_key:  # pressing a button of Sidenote's own (or the tray) closes the menu: it has to be opened again in the wait
+        if (mode == "menu" or (mode == "repeat" and (self.last_capture or {}).get("mode") == "menu")) and not from_key:  # pressing a button of Snapjot's own (or the tray) closes the menu: it has to be opened again in the wait
             delay = max(delay, MENU_MIN_WAIT)
         self.hide_own_windows()
         QTimer.singleShot(max(150, delay * 1000), lambda: self._take(mode))
@@ -1843,7 +1845,7 @@ class Controller:
         kept, failed = [], ""
         for i, img in enumerate(pages, 1):
             if img.isNull() or img.width() * img.height() > store.MAX_PIXELS:
-                failed = "A page was too big for Sidenote and was left out."
+                failed = "A page was too big for Snapjot and was left out."
                 continue
             doc, err = _new_document(img, printwatch.APP, f"{stem} page {i}" if len(pages) > 1 else stem, tags=(printwatch.TAG,))
             if err:
@@ -1899,13 +1901,13 @@ class Controller:
         if img.isNull():
             return None
         if img.width() * img.height() > store.MAX_PIXELS:  # a picture the library could not read back would be lost
-            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That picture is too big for Sidenote.")
+            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That picture is too big for Snapjot.")
             return None
         doc, err = _new_document(img, scanner.APP, "", tags=(scanner.TAG,))
         return self._present(doc, err)
 
     # ---- captures that wait: at a set time, and every few seconds (see timedcapture.py) ----
-    TIMED_HIDE_MS = 150  # how long Sidenote's own windows are given to go before a timed picture (as the wait before any capture)
+    TIMED_HIDE_MS = 150  # how long Snapjot's own windows are given to go before a timed picture (as the wait before any capture)
 
     def ask_target(self):
         return timedcapture.ask_target()  # (what to capture: "region", "screen", "window", or None; tests give their own answer)
@@ -1917,7 +1919,7 @@ class Controller:
         return timedcapture.ask_interval()
 
     def after_hidden(self, fn: Callable):
-        """`fn` runs once Sidenote's own windows have had time to go (at once when there is no time to give: tests)."""
+        """`fn` runs once Snapjot's own windows have had time to go (at once when there is no time to give: tests)."""
         if self.TIMED_HIDE_MS <= 0:
             fn()
         else:
@@ -2031,7 +2033,7 @@ class Controller:
         """Starts listening to clicks: each one becomes a numbered capture with a sentence (see steps.py). Stops with the bar's button."""
         if self._busy:
             return False
-        own = lambda: [w for w in QApplication.topLevelWidgets() if w.isVisible() and not w.isMinimized()]  # every open window of Sidenote's that can be clicked, dialogs and menus too
+        own = lambda: [w for w in QApplication.topLevelWidgets() if w.isVisible() and not w.isMinimized()]  # every open window of Snapjot's that can be clicked, dialogs and menus too
         session = stepsession.StepSession(self.settings, self._windows, self._grab_rect, self._app_name, self._protect, own,
                                           ask=self._uia_ask, hook_factory=self._hook_factory)
         try:
@@ -2043,7 +2045,7 @@ class Controller:
             why = ""
         if not started:  # (start() has let go of everything it began)
             session.deleteLater()
-            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "Windows would not let Sidenote listen for clicks, so steps cannot be recorded now." + (" " + why if why else ""))
+            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "Windows would not let Snapjot listen for clicks, so steps cannot be recorded now." + (" " + why if why else ""))
             return False
         self._busy = True
         self.step_session = session
@@ -2055,7 +2057,7 @@ class Controller:
         self._busy = False
         if session is not None:
             session.deleteLater()
-        if self._quit_after_steps:  # Sidenote was being quit: the steps are kept in the library, and now it quits
+        if self._quit_after_steps:  # Snapjot was being quit: the steps are kept in the library, and now it quits
             self._quit_after_steps = False
             self.quit()
             return
@@ -2322,7 +2324,7 @@ class Controller:
             try:
                 store.delete_clip(new)
             except OSError:
-                pass  # (a folder a player still holds is swept away the next time Sidenote starts)
+                pass  # (a folder a player still holds is swept away the next time Snapjot starts)
             return "", "Canceled: nothing was made."
         except Exception as e:
             try:
@@ -2752,7 +2754,7 @@ class Controller:
         if img.isNull():
             return None
         if img.width() * img.height() > store.MAX_PIXELS:  # a picture the library could not read back would be lost
-            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That picture is too big for Sidenote.")
+            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That picture is too big for Snapjot.")
             return None
         doc, err = _new_document(store.plain_picture(img), "", title)
         return self._present(doc, err, copy=False)
@@ -2851,7 +2853,7 @@ class Controller:
 
     def new_blank(self, width: int, height: int, color: str = "#ffffff") -> Optional[Editor]:
         if width < 1 or height < 1 or width * height > store.MAX_PIXELS:
-            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That size is too big for Sidenote.")
+            safetext.plain_message(None, QMessageBox.Warning, APP_NAME, "That size is too big for Snapjot.")
             return None
         img = QImage(width, height, QImage.Format_ARGB32)
         img.fill(QColor(color) if color else QColor(0, 0, 0, 0))
@@ -2880,7 +2882,7 @@ class Controller:
             else:
                 folder = self.default_folder()
                 os.makedirs(folder, exist_ok=True)
-                stem = "Sidenote " + time.strftime("%Y-%m-%d %H.%M.%S")
+                stem = "Snapjot " + time.strftime("%Y-%m-%d %H.%M.%S")
                 path = os.path.join(folder, stem + ".png")
                 n = 1
                 while os.path.exists(path):  # two in one second: neither replaces the other

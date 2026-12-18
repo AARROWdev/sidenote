@@ -30,13 +30,13 @@ def test_the_build_copies_the_licenses_and_the_notices_name_them():
 
 
 def test_the_software_opengl_fallback_is_not_in_a_build(tmp_path):
-    """Sidenote does not use Qt's software OpenGL fallback (Mesa): build.ps1 removes it, and the check fails on a build that holds it."""
+    """Snapjot does not use Qt's software OpenGL fallback (Mesa): build.ps1 removes it, and the check fails on a build that holds it."""
     import sys
 
     sys.path.insert(0, str(ROOT / "tests"))
     import check_licenses
 
-    folder = tmp_path / "Sidenote"
+    folder = tmp_path / "Snapjot"
     (folder / "_internal" / "PySide6").mkdir(parents=True)
     (folder / "_internal" / "PySide6" / "opengl32sw.dll").write_bytes(b"MZ")
     problems = check_licenses.check(str(folder), str(tmp_path / "LICENSES"))

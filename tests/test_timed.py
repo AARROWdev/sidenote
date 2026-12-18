@@ -37,7 +37,7 @@ class Clock:
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -181,13 +181,13 @@ def test_a_capture_at_a_set_time_waits_with_a_bar_and_takes_the_picture_at_the_t
     job = ctl.timed
     assert isinstance(job, tc.ScheduledJob) and asked == [NOW] and not ctl._busy
     assert job.bar.isVisible() and job.bar.label.text() == "Capturing at 10:02" and "2 min" in job.bar.detail.text()
-    assert job.bar.button.text() == "Cancel" and ctl.tray.tips[-1] == "Sidenote: capturing at 10:02" and ctl.protected == [int(job.bar.winId())]
+    assert job.bar.button.text() == "Cancel" and ctl.tray.tips[-1] == "Snapjot: capturing at 10:02" and ctl.protected == [int(job.bar.winId())]
     ctl.clock.advance(100)
     job.tick()
     assert ctl.taken == [] and "20 s" in job.bar.detail.text() and ctl.timed is job
     ctl.clock.advance(20)
     job.tick()
-    assert ctl.taken == [QRect(0, 0, 400, 300)] and ctl.timed is None and ctl.tray.tips[-1] == "Sidenote"
+    assert ctl.taken == [QRect(0, 0, 400, 300)] and ctl.timed is None and ctl.tray.tips[-1] == "Snapjot"
     assert len(ctl.editors) == 1 and ctl.editors[0].canvas.doc.base.size() == QRect(0, 0, 400, 300).size()  # (the normal path: the editor, and the library)
     assert store.load(ctl.editors[0].canvas.doc.id) is not None
     assert ctl.last_capture["mode"] == "screen" and ctl.last_capture["rect"] == QRect(0, 0, 400, 300)  # (the Repeat key takes it again)
@@ -242,7 +242,7 @@ def test_cancel_on_the_bar_cancels_and_nothing_is_taken_later(isolated):
     ctl.start("scheduled")
     job = ctl.timed
     job.bar.button.click()
-    assert ctl.timed is None and job.bar is None and ctl.last_timed_note == "The timed capture was canceled." and ctl.tray.tips[-1] == "Sidenote"
+    assert ctl.timed is None and job.bar is None and ctl.last_timed_note == "The timed capture was canceled." and ctl.tray.tips[-1] == "Snapjot"
     ctl.clock.advance(120)
     job.tick()
     assert ctl.taken == [] and ctl.editors == []
@@ -466,10 +466,10 @@ def test_the_tray_tip_of_a_waiting_capture_survives_the_tray_being_made_again(is
     ctl.start("scheduled")
     ctl._make_tray()  # (Settings makes it again after any change)
     try:
-        assert ctl.tray.toolTip() == "Sidenote: capturing at 11:00"
+        assert ctl.tray.toolTip() == "Snapjot: capturing at 11:00"
         ctl.timed.cancel(quiet=True)
         ctl._make_tray()
-        assert ctl.tray.toolTip() == "Sidenote"
+        assert ctl.tray.toolTip() == "Snapjot"
     finally:
         ctl.tray.hide()
         ctl.tray.deleteLater()

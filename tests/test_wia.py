@@ -541,7 +541,7 @@ def test_an_oversized_transfer_is_stopped(folder):
     fw = FakeWia([dev])
     with pytest.raises(wia.ScanError) as e:
         run(fw, folder=folder)
-    assert "larger than Sidenote takes" in str(e.value)
+    assert "larger than Snapjot takes" in str(e.value)
     assert answers == [1], "an answer of S_FALSE (stop) to a transfer past the limit"
     assert_clean(fw)
 

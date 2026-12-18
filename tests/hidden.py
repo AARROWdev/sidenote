@@ -43,11 +43,11 @@ def run_on_hidden_desktop(script: str, timeout: int = 90) -> dict:
 
 def run_command(make_cmdline, cwd: str, timeout: int = 90) -> dict:
     """Runs make_cmdline(result file) on a new desktop (any program; it is always cleaned up) and returns the JSON it wrote."""
-    name = "SidenoteTest-" + uuid.uuid4().hex[:8]
+    name = "SnapjotTest-" + uuid.uuid4().hex[:8]
     desktop = user32.CreateDesktopW(name, None, None, 0, 0x10000000, None)  # GENERIC_ALL
     if not desktop:
         raise OSError("CreateDesktopW failed: %d" % ctypes.get_last_error())
-    result = os.path.join(tempfile.mkdtemp(prefix="sidenote-hidden-"), "result.json")
+    result = os.path.join(tempfile.mkdtemp(prefix="snapjot-hidden-"), "result.json")
     si = STARTUPINFOW()
     si.cb = ctypes.sizeof(si)
     si.lpDesktop = "WinSta0\\" + name

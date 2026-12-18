@@ -1,5 +1,5 @@
 """The pages of a PDF file as pictures, through Windows' own PDF reader (Windows.Data.Pdf, a part of Windows 10 and 11: nothing is installed, nothing
-leaves the computer; Qt's PDF module is not used because it needs Qt's network library, which Sidenote never ships).
+leaves the computer; Qt's PDF module is not used because it needs Qt's network library, which Snapjot never ships).
 
 The WinRT calls are made by hand through ctypes (com.py), like uia.py. Windows writes each page as a PNG into a file in a private temp folder
 made for this one PDF; every page is read into memory and the folder is deleted. The PDF itself is only read, never changed or deleted.
@@ -19,7 +19,7 @@ from PySide6.QtGui import QImage
 
 import com
 
-PREFIX = "sidenote-pdf-"
+PREFIX = "snapjot-pdf-"
 MAX_WIDTH = 2400  # pixels: a page is drawn at twice its size on screen, but not wider than this
 MAX_PIXELS = 40_000_000  # and not with more pixels than this (a very tall page: a picture over Qt's 256 MB limit is null)
 WAIT_S = 30  # one step (opening the file, drawing a page) that takes longer is given up on
@@ -136,7 +136,7 @@ def _draw_pages(pdf_path: str, max_pages: int, work: str, say) -> None:
         if count.value < 1:
             raise PdfError(UNREADABLE)
         if count.value > max_pages:
-            raise PdfError(f"That PDF has more than {max_pages} pages, so Sidenote left it alone.")
+            raise PdfError(f"That PDF has more than {max_pages} pages, so Snapjot left it alone.")
         say(f"OPENED {count.value}")
         for i in range(count.value):
             try:
@@ -151,7 +151,7 @@ def _draw_pages(pdf_path: str, max_pages: int, work: str, say) -> None:
 def _terminate(code: int) -> None:
     """Ends THIS process at once with `code`, without the clean-up of its DLLs. Only the short-lived child that drew a PDF calls it: Windows draws a page with
     Direct2D, and on a computer with an AMD display driver of that kind that driver crashes while the process exits normally, so the
-    child never exits normally. (Sidenote itself never draws a PDF and never ends this way: its clipboard, tray icon and clean-up all run as usual.)"""
+    child never exits normally. (Snapjot itself never draws a PDF and never ends this way: its clipboard, tray icon and clean-up all run as usual.)"""
     for stream in (sys.stdout, sys.stderr):
         try:
             stream.flush()
@@ -180,11 +180,11 @@ def _stdout():
 
 
 class _ReaderGone(Exception):
-    """The parent has gone (Sidenote ended while this was drawing): nothing more is drawn."""
+    """The parent has gone (Snapjot ended while this was drawing): nothing more is drawn."""
 
 
 def child_main(args: List[str]) -> int:
-    """The child process: `sidenote --render-pdf PDF FOLDER MAXPAGES`. Writes one line to stdout for each step and ends with DONE or FAIL <sentence>.
+    """The child process: `snapjot --render-pdf PDF FOLDER MAXPAGES`. Writes one line to stdout for each step and ends with DONE or FAIL <sentence>.
     It always ends by `_terminate`, whatever happens (also when the parent is gone and the pipe is broken): a normal exit after Direct2D drew is what crashes."""
     try:
         out = _stdout()
@@ -232,7 +232,7 @@ _job = [None]
 
 def _kill_with_us(proc) -> None:
     """Puts the helper in a Windows job that kills what is in it when this process ends in any way (quit, crash, Task Manager, sign-out), so an unfinished helper never
-    outlives Sidenote (it would crash alone, and in the packed program show an error box)."""
+    outlives Snapjot (it would crash alone, and in the packed program show an error box)."""
     if sys.platform != "win32":
         return
     try:
@@ -270,7 +270,7 @@ def _kill_with_us(proc) -> None:
 def _child_command() -> List[str]:
     if getattr(sys, "frozen", False):
         return [sys.executable, "--render-pdf"]
-    return [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "sidenote.py"), "--render-pdf"]
+    return [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "snapjot.py"), "--render-pdf"]
 
 
 def _render(pdf_path: str, max_pages: int, beat=None, cancel=None) -> List[QImage]:
@@ -297,7 +297,7 @@ def _render(pdf_path: str, max_pages: int, beat=None, cancel=None) -> List[QImag
             finally:
                 lines.put(None)
 
-        threading.Thread(target=read, daemon=True, name="sidenote-pdf-read").start()
+        threading.Thread(target=read, daemon=True, name="snapjot-pdf-read").start()
         count, marks, final, last = 0, {}, "", time.monotonic()
         while True:
             if cancel is not None and cancel.is_set():

@@ -18,7 +18,7 @@ from conftest import noise_image  # noqa: F401
 
 @pytest.fixture(autouse=True)
 def isolated(tmp_path, monkeypatch):
-    monkeypatch.setenv("SIDENOTE_DATA", str(tmp_path / "home"))
+    monkeypatch.setenv("SNAPJOT_DATA", str(tmp_path / "home"))
     monkeypatch.setattr(hotkeys, "_register", lambda *a, **k: 0)
     monkeypatch.setattr(hotkeys, "_unregister", lambda *a, **k: None)
     monkeypatch.setattr(hotkeys, "running_process_names", lambda: set())
@@ -220,7 +220,7 @@ def test_the_tray_menu_lists_the_actions_then_twelve_presets_and_pages_the_rest(
         more.menu().actions()[3].menu().actions()[11].trigger()
         plain[n_actions].trigger()
         assert started == [("Preset number 60", False), ("Preset number 1", False)]  # (from the tray: the program in front is not the one being captured)
-        assert [a.text() for a in acts if not a.isSeparator()][-5:] == ["Capture window…", "Sidenote Editor…", "Recordings…", "Settings…", "Quit"]
+        assert [a.text() for a in acts if not a.isSeparator()][-5:] == ["Capture window…", "Snapjot Editor…", "Recordings…", "Settings…", "Quit"]
     finally:
         ctl.tray.hide()
         ctl.tray.deleteLater()

@@ -50,7 +50,7 @@ def test_the_repeat_tool_refuses_a_bad_scale_or_count_with_its_usage_line_not_a_
 
     fake = tmp_path / "dist"
     fake.mkdir()
-    (fake / "Sidenote.exe").write_bytes(b"")
+    (fake / "Snapjot.exe").write_bytes(b"")
     monkeypatch.setattr(sandbox_selftest, "DIST", fake)
     monkeypatch.setattr(sandbox_selftest, "run_in_sandbox", lambda *a, **k: pytest.fail("a Sandbox was started"))
     for args in (["repeat", "1.25", "abc"], ["repeat", ".", "3"], ["repeat", "1.2.3", "3"], ["repeat", "0.5", "3"], ["repeat", "9", "3"], ["repeat", "1.25", "0"], ["repeat", "1.25", "101"], ["repeat", "x", "3"]):

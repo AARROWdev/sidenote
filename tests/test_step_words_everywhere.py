@@ -11,7 +11,7 @@ def test_step_words_with_brackets_are_removed_from_a_title_read_back(qapp):
     img.fill(0xffffffff)
     d = Document(img)
     words = "Click “Invoice <4471> for Jane” button"
-    d.title = "Sidenote Editor: " + words
+    d.title = "Snapjot Editor: " + words
     d.step = {"words": words, "verb": "Click", "n": 1, "rect": None, "click": None}
     reread = Document.from_dict(d.to_dict(), img)  # the capture read back from the library
     reread.remove_step_words()

@@ -1,11 +1,11 @@
-# Third-party software in Sidenote
+# Third-party software in Snapjot
 
-Sidenote itself is MIT-licensed (see `LICENSE`). The Windows program bundles the software below. Each one keeps its own license.
+Snapjot itself is MIT-licensed (see `LICENSE`). The Windows program bundles the software below. Each one keeps its own license.
 The full text of every license named here is in the `LICENSES` folder, beside the program (copied by the build).
 
 | Files in the program | Component | License | Texts in `LICENSES` | Copyright notice |
 |---|---|---|---|---|
-| `Sidenote.exe` | Sidenote program and the PyInstaller bootloader | GPL-2.0-or-later with the PyInstaller bootloader exception | PyInstaller-COPYING.txt | Copyright (c) 2013-2026, PyInstaller Development Team |
+| `Snapjot.exe` | Snapjot program and the PyInstaller bootloader | GPL-2.0-or-later with the PyInstaller bootloader exception | PyInstaller-COPYING.txt | Copyright (c) 2013-2026, PyInstaller Development Team |
 | `_internal/VCRUNTIME140*.dll` | Microsoft Visual C++ runtime and Windows API stubs | Microsoft; redistributed under the Microsoft Visual C++ Redistributable terms |  | Microsoft Corporation |
 | `_internal/MSVCP140*.dll` | Microsoft Visual C++ runtime and Windows API stubs | Microsoft; redistributed under the Microsoft Visual C++ Redistributable terms |  | Microsoft Corporation |
 | `_internal/ucrtbase.dll` | Microsoft Visual C++ runtime and Windows API stubs | Microsoft; redistributed under the Microsoft Visual C++ Redistributable terms |  | Microsoft Corporation |
@@ -44,7 +44,7 @@ The full text of every license named here is in the `LICENSES` folder, beside th
 | `_internal/Qt6PrintSupport.dll` | Qt 6 PrintSupport | LGPL-3.0-only | LGPL-3.0-only.txt, Qt-LGPL-3.0-qtbase.txt | Copyright (C) The Qt Company Ltd. and other contributors |
 | `_internal/fonts/**` | Inter typeface | SIL Open Font License 1.1 | Inter-OFL-LICENSE.txt | Copyright 2016 The Inter Project Authors |
 | `_internal/base_library.zip` | Python standard library | PSF-2.0 | PSF-2.0.txt | Copyright (c) 2001-2026 Python Software Foundation |
-| `_internal/**/*.pyc` | Python standard library and program modules | PSF-2.0; Sidenote (MIT) | PSF-2.0.txt | Copyright (c) 2001-2026 Python Software Foundation |
+| `_internal/**/*.pyc` | Python standard library and program modules | PSF-2.0; Snapjot (MIT) | PSF-2.0.txt | Copyright (c) 2001-2026 Python Software Foundation |
 
 ## Notes
 

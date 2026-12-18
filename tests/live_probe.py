@@ -7,12 +7,12 @@ import tempfile
 import traceback
 
 os.environ.pop("QT_QPA_PLATFORM", None)  # the real windows platform: this is the point of this probe
-os.environ["SIDENOTE_DATA"] = tempfile.mkdtemp(prefix="sidenote-live-")
+os.environ["SNAPJOT_DATA"] = tempfile.mkdtemp(prefix="snapjot-live-")
 import atexit
 import shutil
 
-atexit.register(shutil.rmtree, os.environ["SIDENOTE_DATA"], True)  # (nothing is left in %TEMP%)
-os.environ["SIDENOTE_TEST"] = "1"
+atexit.register(shutil.rmtree, os.environ["SNAPJOT_DATA"], True)  # (nothing is left in %TEMP%)
+os.environ["SNAPJOT_TEST"] = "1"
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 out = {"steps": {}}
@@ -44,7 +44,7 @@ def main():
     out["screens"] = [[s.geometry().x(), s.geometry().y(), s.geometry().width(), s.geometry().height(), s.devicePixelRatio()] for s in qa.screens()]
 
     sw = Swatch()
-    sw.setWindowTitle("Sidenote live probe window")
+    sw.setWindowTitle("Snapjot live probe window")
     sw.setGeometry(60, 40, 400, 300)
     sw.show()
     QTest.qWait(600)

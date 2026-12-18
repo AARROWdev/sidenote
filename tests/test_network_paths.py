@@ -53,9 +53,9 @@ def test_a_saved_folder_on_a_share_is_never_touched(monkeypatch):
 
 
 def test_a_data_folder_on_a_share_is_refused(monkeypatch):
-    """the data folder (SIDENOTE_DATA) holds the captures and the settings: one on another computer is refused."""
+    """the data folder (SNAPJOT_DATA) holds the captures and the settings: one on another computer is refused."""
     import pytest
 
-    monkeypatch.setenv("SIDENOTE_DATA", bs * 2 + "host" + bs + "share" + bs + "data")
+    monkeypatch.setenv("SNAPJOT_DATA", bs * 2 + "host" + bs + "share" + bs + "data")
     with pytest.raises(RuntimeError):
         store.home()
